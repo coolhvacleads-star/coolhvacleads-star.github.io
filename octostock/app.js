@@ -42,6 +42,7 @@ async function viaNtfy(){
     const buf = await fr.arrayBuffer();
     if(crypto.subtle && hex(await crypto.subtle.digest('SHA-256', buf))!==meta.sha256) continue;
     lastId=m.id; SRC = 'relay'+(ok===true?' · signed ✓':' · signature not checkable on this browser');
+    if(meta.z){ if(typeof DecompressionStream==='undefined') continue; const ds=new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))); return JSON.parse(await ds.text()); }
     return JSON.parse(new TextDecoder().decode(buf));
   }
   throw new Error('no signed feed on the relay in the last 3h');
@@ -63,7 +64,7 @@ async function refresh(manual){
   try{
     let j;
     j = await getFeed();
-    FEED=j; lastOk=Date.now(); render(); if(manual) toast('Feed refreshed');
+    FEED=j; lastOk=Date.now(); render(); if(window.OctoDetail) OctoDetail.onFeed(); if(manual) toast('Feed refreshed');
   }catch(e){
     console.warn(e); setFresh(); if(manual) toast('Feed unreachable: '+e.message);
     if(!FEED) $('#s-pnl').innerHTML = `<div class="offline-banner" style="grid-column:1/-1"><b>Can't reach the box feed yet.</b> ${esc(e.message)}. The page keeps retrying every minute. If it stays red, the box may be restarting or the feed is switched off.</div>`;
@@ -133,7 +134,7 @@ function render(){
   $('#session').textContent = ({open:'market open',pre:'pre-market',post:'after close',closed:'closed',weekend:'weekend'})[F.session]||F.session;
   $('#session').className = 'chip session ' + (F.session==='open'?'open':'');
   // ticker
-  const tk = F.market.map(m=>`<span><b>${esc(m.ticker)}</b><span class="num">${fmtN(m.price)}</span> <span class="${cls(m.chg_pct)} num">${pct(m.chg_pct)}</span></span>`).join('')
+  const tk = F.market.map(m=>`<span data-tk="${esc(m.ticker)}" role="button"><b>${esc(m.ticker)}</b><span class="num">${fmtN(m.price)}</span> <span class="${cls(m.chg_pct)} num">${pct(m.chg_pct)}</span></span>`).join('')
     + (F.alerts||[]).filter(a=>a.level==='red'||a.level==='amber').slice(0,6).map(a=>`<span class="al"><b>⚑ ${esc(a.src)}</b>${esc(a.text)}</span>`).join('');
   $('#ticker').innerHTML = tk + tk;
   // KPIs
@@ -164,9 +165,9 @@ function render(){
   $('#plans').innerHTML = ap.length ? ap.map(p=>`<div class="plan"><b class="mono">${esc(p.plan_id)}</b> <span class="tag vi">${esc(p.status)}</span><div class="sub num">${esc((p.legs||[]).join(' / '))}</div><div class="sub num">entry ${fmtN(p.entry_px)} ${esc(p.entry_kind||'')} · TP ${fmtN(p.tp)} · stop ${fmtN(p.stop)} · time exit ${esc(dshort(p.time_exit))}</div><div style="margin-top:4px">${esc(p.thesis)}</div></div>`).join('')
     : `<div class="sub">No active exit plans.</div><h3>Recent exits</h3>${(F.recent_closed||[]).slice(0,7).map(r=>`<div class="fl" style="margin-bottom:4px"><span><b>${esc(r.ticker)}</b> <span class="sub" style="margin:0">${esc(dshort(r.exit_ts))} · ${esc(r.reason||'')}</span></span><span class="${cls(r.pnl)}">${fmt$(r.pnl,0)}</span></div>`).join('')}<div class="sub" style="display:none"> ${(F.exit_plans.recent_closed||[]).slice(0,3).map(p=>`${esc(p.plan_id)} <span class="${cls(p.pnl_usd)}">${fmt$(p.pnl_usd)}</span>`).join(' · ')||'—'}</div>`;
   // market tiles
-  $('#mktMeta').textContent = `tape ${F.tape.status||'—'} · ${F.tape.source||''} · ${ago(F.tape.file_age_s)} old · Δ vs prior session's last 5m bar`;
+  $('#mktMeta').textContent = `tape ${F.tape.status||'—'} · ${F.tape.source||''} · ${ago(F.tape.file_age_s)} old · Δ vs official prior close · tap a ticker for charts, chain and history`;
   $('#market').innerHTML = F.market.map(m=>{ const lf=m.last_flag||{};
-    return `<div class="tile"><div class="h"><span class="tk">${esc(m.ticker)}</span><span class="ch num ${cls(m.chg_pct)}">${pct(m.chg_pct)}</span></div>
+    return `<div class="tile" data-tk="${esc(m.ticker)}" role="button" tabindex="0"><div class="h"><span class="tk">${esc(m.ticker)}</span><span class="ch num ${cls(m.chg_pct)}">${pct(m.chg_pct)}</span></div>
       <div class="px num">${fmtN(m.price)}</div>${spark(m.spark&&m.spark.closes, m.prior_close)}
       <div class="tags">${m.vwap_state?`<span class="tag ${m.vwap_state==='above'?'up':'dn'}">vwap ${esc(m.vwap_state)}</span>`:''}${m.orb_state?`<span class="tag ${m.orb_state==='INSIDE'?'':(/UP|ABOVE/.test(m.orb_state)?'up':'dn')}">orb ${esc(m.orb_state)}</span>`:''}${m.gap_pct!=null?`<span class="tag">gap ${pct(m.gap_pct,1)}</span>`:''}${m.stale?'<span class="tag am">stale</span>':''}</div>
       <div class="lf">${lf.flag?`${esc(lf.flag)} ${esc(t5(lf.ts_ct))} @ ${fmtN(lf.price)}`:'no flags'} · vwap ${fmtN(m.vwap)}</div></div>`; }).join('');
@@ -228,5 +229,6 @@ function renderTrades(){
   }
 }
 window.addEventListener('resize', ()=>{ if(FEED){ clearTimeout(window._rz); window._rz=setTimeout(render,150);} });
+window.OCTO={get FEED(){return FEED}, $, esc, fmt$, fmtN, pct, cls, t5, dshort, ago, lineChart};
 refresh();
 })();
