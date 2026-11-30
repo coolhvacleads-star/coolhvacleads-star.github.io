@@ -24,14 +24,16 @@ function intraday(T){
   const vmax=Math.max(...bars.map(b=>b[5]))||1; let c='', v='';
   bars.forEach((b,i0)=>{ const i=slot(b[0]), x=X(i), up=b[4]>=b[1], col=up?'#36e39b':'#ff5a6e';
     c+=`<line x1="${x}" x2="${x}" y1="${Y(b[2])}" y2="${Y(b[3])}" stroke="${col}" stroke-width="1.3"/><rect x="${x-bw/2}" y="${Y(Math.max(b[1],b[4]))}" width="${bw}" height="${Math.max(1.2,Math.abs(Y(b[1])-Y(b[4])))}" fill="${col}" ${up?'fill-opacity=".85"':''}/>`;
-    const vh=b[5]/vmax*VH; v+=`<rect x="${x-bw/2}" y="${H-P.b-vh}" width="${bw}" height="${vh}" fill="${up?'#36e39b':'#ff5a6e'}" opacity=".35"/>`; });
-  const vp=bars.map((b,i)=>vw[i]!=null?`${i?'L':'M'}${X(slot(b[0])).toFixed(1)} ${Y(vw[i]).toFixed(1)}`:'').join(' ');
+    const vh=Math.max(2,b[5]/vmax*VH); v+=`<rect x="${x-bw/2}" y="${H-P.b-vh}" width="${bw}" height="${vh}" fill="${b[6]?'#4cc3ff':(up?'#36e39b':'#ff5a6e')}" opacity="${b[6]?.6:.35}"/>`; });
+  const nIex=bars.filter(b=>b[6]).length;
+  let li=-1; const vp=bars.map((b,i)=>{ if(vw[i]==null) return ''; const s=`${li<0?'M':'L'}${X(slot(b[0])).toFixed(1)} ${Y(vw[i]).toFixed(1)}`; li=i; return s; }).join(' ');
+  const vext=(li>=0&&li<bars.length-1&&S.vwap!=null)?`<path d="M${X(slot(bars[li][0])).toFixed(1)} ${Y(vw[li]).toFixed(1)} L${X(slot(bars[bars.length-1][0])).toFixed(1)} ${Y(S.vwap).toFixed(1)}" fill="none" stroke="#8b6cff" stroke-width="2" stroke-dasharray="4 4"/>`:'';
   const fl=(T.flags||[]).map(f=>{ const hm=(f.bar||f.ts||'').slice(11,16); if(!hm) return ''; const i=slot(hm); const up=/UP|RECLAIM|ABOVE/.test(f.flag); const y=up?Y(f.price||mn)+16:Y(f.price||mx)-16; const x=X(i);
     return `<path d="M${x-6} ${up?y+7:y-7} L${x+6} ${up?y+7:y-7} L${x} ${up?y-4:y+4} Z" fill="${up?'#36e39b':'#ff5a6e'}" stroke="#05080c"/>`; }).join('');
   const last=bars[bars.length-1]; const ly=Y(last[4]);
-  return `<div class="chartbox" data-n="${bars.length}"><svg class="ichart" viewBox="0 0 ${W} ${H}" data-pl="${P.l}" data-pr="${P.r}">${g}${o}${v}${c}<path d="${vp}" fill="none" stroke="#8b6cff" stroke-width="2.2"/>${fl}<line x1="${P.l}" x2="${W-P.r}" y1="${ly}" y2="${ly}" stroke="#e6f0f7" stroke-opacity=".25"/><rect x="${W-P.r-74}" y="${ly-11}" width="72" height="22" rx="5" fill="#e6f0f7"/><text x="${W-P.r-38}" y="${ly+5}" text-anchor="middle" class="lbk">${fmtN(last[4])}</text><g class="xh" style="display:none"><line class="xv" y1="${P.t}" y2="${H-P.b}" stroke="#e6f0f7" stroke-opacity=".4"/></g></svg>
+  return `<div class="chartbox" data-n="${bars.length}"><svg class="ichart" viewBox="0 0 ${W} ${H}" data-pl="${P.l}" data-pr="${P.r}">${g}${o}${v}${c}<path d="${vp}" fill="none" stroke="#8b6cff" stroke-width="2.2"/>${vext}${fl}<line x1="${P.l}" x2="${W-P.r}" y1="${ly}" y2="${ly}" stroke="#e6f0f7" stroke-opacity=".25"/><rect x="${W-P.r-74}" y="${ly-11}" width="72" height="22" rx="5" fill="#e6f0f7"/><text x="${W-P.r-38}" y="${ly+5}" text-anchor="middle" class="lbk">${fmtN(last[4])}</text><g class="xh" style="display:none"><line class="xv" y1="${P.t}" y2="${H-P.b}" stroke="#e6f0f7" stroke-opacity=".4"/></g></svg>
     <div class="readout" id="dReadout">Touch the chart for OHLC · ${bars.length} bars to ${esc(last[0])} CT</div></div>
-    <div class="legend"><span><i style="background:#8b6cff"></i>VWAP ${fmtN(S.vwap)}</span><span><i style="background:#3ff5d0"></i>opening range</span><span><i style="background:#ffb547"></i>prior close</span><span><i class="tri"></i>tape flags</span><span class="sub" style="margin:0">5m RTH bars (${esc(B.feed||'iex')}) · ${esc(B.day)}</span></div>`;
+    <div class="legend"><span><i style="background:#8b6cff"></i>VWAP ${fmtN(S.vwap)}</span><span><i style="background:#3ff5d0"></i>opening range</span><span><i style="background:#ffb547"></i>prior close</span><span><i class="tri"></i>tape flags</span>${nIex?`<span><i style="background:#4cc3ff"></i>last ${nIex} bars IEX-only volume (SIP is 15-min delayed); VWAP dashed to Tape Reader's live VWAP</span>`:''}<span class="sub" style="margin:0">5m RTH bars · ${esc(B.day)}</span></div>`;
 }
 function daily(T){
   const B=T.bars; if(!B||!B.daily||B.daily.length<3) return '';
@@ -53,7 +55,7 @@ function stats(T){
     ['Day range',S.range_pct!=null?S.range_pct.toFixed(2)+'%':null],['Gap',S.gap_pct!=null?pct(S.gap_pct):null,cls(S.gap_pct)],['VWAP',fmtN(S.vwap)],['vs VWAP',S.vwap_dist_pct!=null?pct(S.vwap_dist_pct):null,cls(S.vwap_dist_pct)],
     ['ATR14',fmtN(S.atr14)],['Move / ATR',S.move_atr!=null?num(S.move_atr)+'×':null,cls(S.move_atr)],['OR high',fmtN(S.or_high)],['OR low',fmtN(S.or_low)],['ORB state',S.orb_state?esc(S.orb_state):null],
     ['Fractal high',fmtN(S.fractal_high)],['Fractal low',fmtN(S.fractal_low)],['Pre-mkt high',fmtN(S.pre_high)],['Pre-mkt low',fmtN(S.pre_low)],
-    ['Volume (IEX)',S.vol_iex?big(S.vol_iex):null],['Volume (CBOE)',S.vol_cboe?big(S.vol_cboe):null],['IV30',S.iv30!=null?S.iv30.toFixed(1)+'%':null],['IV30 Δ',S.iv30_change!=null?num(S.iv30_change)+' pts':null,cls(-(S.iv30_change||0))],['Bar age',S.bar_age_s!=null?ago(S.bar_age_s):null]])
+    ['Volume (5m bars)',S.vol_iex?big(S.vol_iex):null],['Volume (CBOE)',S.vol_cboe?big(S.vol_cboe):null],['IV30',S.iv30!=null?S.iv30.toFixed(1)+'%':null],['IV30 Δ',S.iv30_change!=null?num(S.iv30_change)+' pts':null,cls(-(S.iv30_change||0))],['Bar age',S.bar_age_s!=null?ago(S.bar_age_s):null]])
     + `<div class="sub" style="margin-top:8px">Prior close source: ${esc(S.prev_close_src||'—')}. ATR14 from daily ranges built out of 5m bars.</div>`;
 }
 function chain(T){
