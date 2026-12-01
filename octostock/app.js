@@ -75,7 +75,7 @@ function schedule(){ clearTimeout(timer); const hint = FEED&&FEED.refresh_hint_s
 function setFresh(){
   const el=$('#fresh'), tx=$('#freshTxt');
   if(!FEED){ el.className='fresh bad'; tx.textContent='no feed'; return; }
-  const a = (Date.now()/1000) - FEED.generated_epoch, lim = FEED.session==='open' ? 420 : (/pre|post/.test(FEED.session)?660:2700);
+  const a = (Date.now()/1000) - FEED.generated_epoch, lim = FEED.session==='open' ? 300 : (/pre|post/.test(FEED.session)?660:4500);
   el.className = 'fresh ' + (a<=lim?'ok':(a<=lim*3?'warn':'bad'));
   tx.textContent = 'updated ' + ago(a) + ' ago';
 }
@@ -131,6 +131,7 @@ function hbars(rows, keyLabel){
 /* ---------- render ---------- */
 function render(){
   const F=FEED; setFresh();
+  try{ if(window.OctoLive) OctoLive.render(F); }catch(e){ console.warn('live',e); }
   $('#session').textContent = ({open:'market open',pre:'pre-market',post:'after close',closed:'closed',weekend:'weekend'})[F.session]||F.session;
   $('#session').className = 'chip session ' + (F.session==='open'?'open':'');
   // ticker
@@ -142,7 +143,7 @@ function render(){
   const k=(l,v,s,c,hero)=>`<div class="kpi${hero?' hero':''}"><div class="l">${l}</div><div class="v ${c||''}">${v}</div><div class="s">${s||''}</div></div>`;
   $('#s-pnl').innerHTML =
     k('Today realized', fmt$(P.today,2), `${book==='mav_book'?'Maverick book':'Full ledger'} · ${dshort(F.generated_at)}`, cls(P.today), true) +
-    k('Open P&amp;L', fmt$(F.pnl.open_pl,2), `${F.book.n_open} open · marks ${ago(F.book.file_age_s)} old`, cls(F.pnl.open_pl)) +
+    (()=>{ const LV=F.live; if(LV&&LV.account){ const S=LV.spreads||[], LO=LV.loose||[]; const u=S.reduce((a,c)=>a+(c.pl_mid||0),0)+LO.reduce((a,p)=>a+(p.unrealized_pl||0),0); return k('Open P&amp;L', fmt$(u,2), `${S.length+LO.length} open · Alpaca ${t5(LV.as_of)} CT`, cls(u)); } return k('Open P&amp;L', fmt$(F.pnl.open_pl,2), `${F.book.n_open} open · marks ${ago(F.book.file_age_s)} old`, cls(F.pnl.open_pl)); })() +
     k('Week', fmt$(P.wtd,0), 'week to date', cls(P.wtd)) +
     k('Month', fmt$(P.mtd,0), 'month to date', cls(P.mtd)) +
     k('All-time', fmt$(S.total,0), `${S.n||0} closed trades`, cls(S.total)) +
@@ -160,6 +161,7 @@ function render(){
      <div class="sub num" style="margin:4px 0 0">${p.mid!=null?`mid ${fmtN(p.mid)} · bid ${fmtN(p.bid)} / ask ${fmtN(p.ask)}`:''}${p.close_debit_mid!=null?`close mid ${fmtN(p.close_debit_mid)} · nat ${fmtN(p.close_debit_nat)}`:''}${p.spot!=null?` · spot ${fmtN(p.spot)}`:''}${p.pl_pct!=null?` · ${pct(p.pl_pct,1)}`:''}${p.mark_source?` · ${esc(p.mark_source)} ${ago(p.mark_age_s)}`:''}</div>
      ${used!=null?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,used))}%"></i></div><div class="sub num">${fmtN(used,1)}% of max loss ${fmt$(p.max_loss,0)}</div>`:''}
      ${p.stop_signal&&p.stop_signal.fire?`<div class="tag dn" style="margin-top:6px">STOP SIGNAL · ${esc(p.stop_signal.why)}</div>`:''}</div>`; }).join('')
+    : (F.live&&(F.live.spreads||[]).length) ? `<div class="empty"><span class="oct">🐙</span><b>${F.live.spreads.length} open on Alpaca paper</b>Live marks, exits and P&amp;L are in <a href="#s-live" style="color:var(--teal)">Live trades ↑</a>. This board reads pos_monitor's positions.json, which is behind today.</div>`
     : `<div class="empty"><span class="oct">🐙</span><b>Book is flat</b>No open paper positions right now. ${F.session==='open'?'Maverick is scanning.':''}</div>`;
   const ap=F.exit_plans.active||[];
   $('#plans').innerHTML = ap.length ? ap.map(p=>`<div class="plan"><b class="mono">${esc(p.plan_id)}</b> <span class="tag vi">${esc(p.status)}</span><div class="sub num">${esc((p.legs||[]).join(' / '))}</div><div class="sub num">entry ${fmtN(p.entry_px)} ${esc(p.entry_kind||'')} · TP ${fmtN(p.tp)} · stop ${fmtN(p.stop)} · time exit ${esc(dshort(p.time_exit))}</div><div style="margin-top:4px">${esc(p.thesis)}</div></div>`).join('')

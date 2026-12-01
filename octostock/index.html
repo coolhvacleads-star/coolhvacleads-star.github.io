@@ -15,7 +15,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1130e">
+<link rel="stylesheet" href="style.css?v=1201a">
 </head>
 <body>
 <div class="paper-band" role="note"><span>PAPER TRADING</span><span>NO REAL MONEY</span><span>PAPER TRADING</span><span>SIMULATED BOOK</span><span>PAPER TRADING</span><span>NO REAL MONEY</span><span>PAPER TRADING</span><span>SIMULATED BOOK</span></div>
@@ -34,9 +34,10 @@
 </header>
 <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
 <nav class="jump" id="jump">
-  <a href="#s-pnl">P&amp;L</a><a href="#s-book">Book</a><a href="#s-mkt">Market</a><a href="#s-health">Health</a><a href="#s-desk">Desk</a><a href="#s-dec">Decisions</a><a href="#s-trades">Trades</a><a href="#s-edge">Edge</a><a href="#s-steve">Universe</a><a href="#s-will">William</a><a href="#s-tape">Tape</a><a href="#s-gaps">Gaps</a>
+  <a href="#s-live" class="hot">Live</a><a href="#s-pnl">P&amp;L</a><a href="#s-book">Book</a><a href="#s-mkt">Market</a><a href="#s-health">Health</a><a href="#s-desk">Desk</a><a href="#s-dec">Decisions</a><a href="#s-trades">Trades</a><a href="#s-edge">Edge</a><a href="#s-steve">Universe</a><a href="#s-will">William</a><a href="#s-tape">Tape</a><a href="#s-gaps">Gaps</a>
 </nav>
 <main id="app">
+  <section id="s-live" class="card livecard"><div class="card-h"><h2>Live trades <em>Alpaca paper · read-only</em></h2><span class="sub" id="liveMeta"></span></div><div id="live"></div></section>
   <section id="s-pnl" class="grid kpis"></section>
   <section class="grid two">
     <div class="card big" id="s-curve"><div class="card-h"><h2>Equity curve <em>cumulative realized</em></h2><div class="seg" id="bookSeg"><button data-b="mav_book" class="on">Maverick book</button><button data-b="ledger">Full ledger</button></div></div><div id="curve" class="chart"></div><div id="daily" class="chart short"></div></div>
@@ -76,8 +77,9 @@
 <div class="toast" id="toast"></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
-<script src="config.js?v=1130e"></script>
-<script src="app.js?v=1130e"></script>
-<script src="detail.js?v=1130e"></script>
+<script src="config.js?v=1201a"></script>
+<script src="app.js?v=1201a"></script>
+<script src="live.js?v=1201a"></script>
+<script src="detail.js?v=1201a"></script>
 </body>
 </html>
