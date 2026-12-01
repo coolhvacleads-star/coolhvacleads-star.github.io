@@ -99,6 +99,7 @@ function build(tk){
   const al=(T.alerts||[]).map(a=>`<div class="it ${esc(a.level)}"><span class="mono">${esc(dshort(a.ts))}</span> <span class="tag">${esc(a.src)}</span> ${esc(a.text)}${a.repeats>1?` <span class="sub" style="margin:0">×${a.repeats}</span>`:''}</div>`).join('');
   return `<div class="dhead" id="dHead"><div class="grab"></div><button class="dnav" data-go="${esc(prev)}" aria-label="Previous">‹</button><div class="dt"><b>${esc(tk)}</b><span class="dpx num">${fmtN(S.last)}</span><span class="num ${cls(S.chg_pct)}">${num(S.chg)} · ${pct(S.chg_pct)}</span><div class="chips">${chips}</div></div><button class="dnav" data-go="${esc(next)}" aria-label="Next">›</button><button class="dx" aria-label="Close">✕</button></div>
   <div class="dbody" id="dBody"><div class="dgrid">
+   ${(T.live||[]).length&&window.OctoLive?card('Live paper trade · Alpaca', T.live.map(OctoLive.card).join(''), 'wide'):''}
    ${card('Intraday · 5m', intraday(T), 'wide')}
    ${card('Key stats', stats(T), 'wide')}
    ${card(`Daily · last ${(T.bars&&T.bars.daily||[]).length} sessions`, daily(T), 'wide')}
