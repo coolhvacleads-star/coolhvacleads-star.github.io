@@ -11,6 +11,10 @@ function card(title, body, extra=''){ return body?`<section class="dcard ${extra
 function kv(rows){ rows=rows.filter(r=>r[1]!=null&&r[1]!=='—'&&r[1]!==''); return rows.length?`<div class="kvg">${rows.map(([k,v,c])=>`<div class="kvc"><span>${esc(k)}</span><b class="num ${c||''}">${v}</b></div>`).join('')}</div>`:''; }
 
 function intraday(T){
+  if(window.klinecharts&&!D.kfail&&T.bars&&T.bars.bars&&T.bars.bars.length) return kIntraday(T);
+  return intradaySvg(T);
+}
+function intradaySvg(T){
   const B=T.bars, S=T.stats; if(!B||!B.bars||!B.bars.length) return '';
   const bars=B.bars, vw=B.vwap||[], W=1000, H=460, P={l:62,r:16,t:16,b:26}, VH=70, PH=H-P.t-P.b-VH-10, N=78;
   const lv=[S.prev_close,S.or_high,S.or_low].filter(v=>v!=null);
@@ -35,6 +39,57 @@ function intraday(T){
     <div class="readout" id="dReadout">Touch the chart for OHLC · ${bars.length} bars to ${esc(last[0])} CT</div></div>
     <div class="legend"><span><i style="background:#8b6cff"></i>VWAP ${fmtN(S.vwap)}</span><span><i style="background:#3ff5d0"></i>opening range</span><span><i style="background:#ffb547"></i>prior close</span><span><i class="tri"></i>tape flags</span>${nIex?`<span><i style="background:#4cc3ff"></i>last ${nIex} bars IEX-only volume (SIP is 15-min delayed); VWAP dashed to Tape Reader's live VWAP</span>`:''}<span class="sub" style="margin:0">5m RTH bars · ${esc(B.day)}</span></div>`;
 }
+
+/* ---- KLineChart 10.1.1 (vendored, Apache-2.0) intraday view. Display only; falls back to intradaySvg on any error. ---- */
+function ctTs(day,hm){ // CT wall time -> epoch ms (handles CST/CDT)
+  const g=Date.parse(`${day}T${hm}:00Z`); const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(g));
+  const o={}; p.forEach(x=>o[x.type]=x.value); const asCt=Date.UTC(+o.year,+o.month-1,+o.day,+o.hour%24,+o.minute); return g+(g-asCt); }
+function isoTs(s){ if(!s) return null; if(/[zZ]|[+-]\d\d:?\d\d$/.test(s)) return Date.parse(s); const m=String(s).match(/^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)/); return m?ctTs(m[1],m[2]):null; }
+function staleBars(S){ return S&&S.bar_age_s!=null&&S.bar_age_s>420; }
+function kMarks(T){ // entry / stop / target / time-exit for plans touching today's session
+  const B=T.bars, d0=ctTs(B.day,'08:30'), d1=ctTs(B.day,'15:00'), out=[];
+  (T.plans||[]).forEach(p=>{ const fe=isoTs(p.filled_at), te=isoTs(p.time_exit);
+    if(fe&&fe>=d0&&fe<=d1) out.push({ts:fe,kind:'entry',text:`entry ${p.entry_kind||''} ${p.entry_px!=null?fmtN(p.entry_px):''}${p.tp!=null?` · TP ${fmtN(p.tp)}`:''}${p.stop!=null?` · stop ${fmtN(p.stop)}`:''}`});
+    if(te&&te>=d0&&te<=d1) out.push({ts:te,kind:'texit',text:`time exit ${esc(String(p.time_exit).slice(11,16))} CT`}); });
+  return out; }
+function kIntraday(T){
+  const S=T.stats||{}, B=T.bars, bars=B.bars, last=bars[bars.length-1], nIex=bars.filter(b=>b[6]).length, st=staleBars(S), mk=kMarks(T);
+  const stops=(T.plans||[]).filter(p=>p.status!=='closed'&&(p.stop!=null||p.tp!=null||p.stop_note));
+  return `<div class="chartbox kbox${st?' stale':''}" data-n="${bars.length}">${st?`<div class="kstale">Stale bars · last bar ${ago(S.bar_age_s)} old</div>`:''}<div id="kChart" class="kchart"></div>
+    <div class="readout" id="dReadout">Pinch to zoom · drag to pan · touch for OHLC · ${bars.length} bars to ${esc(last[0])} CT · ${esc(String(B.feed||'IEX').toUpperCase())}</div></div>
+    <div class="legend"><span><i style="background:#8b6cff"></i>VWAP ${fmtN(S.vwap)}</span><span><i style="background:#3ff5d0"></i>opening range</span><span><i style="background:#ffb547"></i>prior close</span><span><i class="tri"></i>tape flags</span>${mk.map(m=>`<span><i style="background:${m.kind==='entry'?'#e6f0f7':'#ffb547'}"></i>${m.text}</span>`).join('')}${stops.map(p=>`<span class="sub" style="margin:0">${esc(p.plan_id)}: ${p.stop!=null?`stop ${fmtN(p.stop)} `:''}${p.tp!=null?`target ${fmtN(p.tp)} `:''}(option premium)</span>`).join('')}${nIex?`<span><i style="background:#4cc3ff"></i>last ${nIex} bars IEX-only volume (SIP is 15-min delayed)</span>`:''}<span class="sub" style="margin:0">5m RTH bars · ${esc(B.day)} · data: ${esc(String(B.feed||'IEX').toUpperCase())} · KLineChart</span></div>`;
+}
+let VWAP_REG=false;
+function kInit(T){
+  const K=window.klinecharts, el=document.getElementById('kChart'); if(!K||!el) return null;
+  const S=T.stats||{}, B=T.bars, vw=B.vwap||[];
+  const data=B.bars.map((b,i)=>({timestamp:ctTs(B.day,b[0]),open:b[1],high:b[2],low:b[3],close:b[4],volume:b[5],vwap:vw[i]!=null?vw[i]:(i===B.bars.length-1&&S.vwap!=null?S.vwap:null),iex:!!b[6]}));
+  if(!VWAP_REG){ K.registerIndicator({name:'OCTO_VWAP',shortName:'VWAP',series:'price',precision:2,figures:[{key:'v',title:'VWAP: ',type:'line'}],calc:dl=>dl.map(d=>d.vwap!=null?{v:d.vwap}:{})}); VWAP_REG=true; }
+  const up='#36e39b', dn='#ff5a6e', grid='rgba(230,240,247,.07)', tx='#8aa0b2';
+  const ch=K.init(el,{timezone:'America/Chicago',styles:{
+    grid:{horizontal:{color:grid},vertical:{color:grid}},
+    candle:{bar:{upColor:up,downColor:dn,noChangeColor:'#8aa0b2',upBorderColor:up,downBorderColor:dn,upWickColor:up,downWickColor:dn},
+      priceMark:{last:{upColor:up,downColor:dn,text:{color:'#05080c'}},high:{color:tx},low:{color:tx}},tooltip:{text:{color:tx}}},
+    indicator:{lines:[{color:'#8b6cff',size:2}],tooltip:{text:{color:tx}},bars:[{upColor:'rgba(54,227,155,.35)',downColor:'rgba(255,90,110,.35)',noChangeColor:'rgba(138,160,178,.35)'}]},
+    xAxis:{axisLine:{color:grid},tickText:{color:tx},tickLine:{color:grid}},yAxis:{axisLine:{color:grid},tickText:{color:tx},tickLine:{color:grid}},
+    separator:{color:'rgba(230,240,247,.12)'},crosshair:{horizontal:{line:{color:'rgba(230,240,247,.4)'},text:{backgroundColor:'#1b2633'}},vertical:{line:{color:'rgba(230,240,247,.4)'},text:{backgroundColor:'#1b2633'}}}}});
+  if(!ch) throw new Error('klinecharts init returned null');
+  ch.setSymbol({ticker:D.open||'TK',pricePrecision:2,volumePrecision:0}); ch.setPeriod({type:'minute',span:5});
+  ch.setDataLoader({getBars:({type,callback})=>{ callback(type==='init'?data:[],false); }});
+  ch.createIndicator({name:'OCTO_VWAP',paneId:'candle_pane'},true); ch.createIndicator({name:'VOL',calcParams:[]});
+  const t0=data[0].timestamp, t1=data[data.length-1].timestamp, H=(v,c,lbl,dash)=>v!=null&&ch.createOverlay({name:'horizontalStraightLine',lock:true,points:[{timestamp:t0,value:v}],styles:{line:{color:c,style:dash?'dashed':'solid',dashedValue:[6,5]}}});
+  H(S.prev_close,'#ffb547','prior close',true); H(S.or_high,'rgba(63,245,208,.6)','OR high',true); H(S.or_low,'rgba(63,245,208,.6)','OR low',true);
+  (T.flags||[]).forEach(f=>{ const ts=isoTs(f.bar||f.ts); if(!ts||f.price==null) return; const u=/UP|RECLAIM|ABOVE/.test(f.flag);
+    ch.createOverlay({name:'simpleAnnotation',lock:true,extendData:String(f.flag).slice(0,18),points:[{timestamp:Math.min(Math.max(ts,t0),t1),value:f.price}],styles:{text:{backgroundColor:u?up:dn,color:'#05080c'},line:{color:u?up:dn}}}); });
+  kMarks(T).forEach(m=>{ if(m.ts>t1+300000) return; const near=data.reduce((a,d)=>Math.abs(d.timestamp-m.ts)<Math.abs(a.timestamp-m.ts)?d:a,data[0]); ch.createOverlay({name:'verticalStraightLine',lock:true,points:[{timestamp:near.timestamp,dataIndex:data.indexOf(near),value:S.last||0}],styles:{line:{color:m.kind==='entry'?'#e6f0f7':'#ffb547',style:'dashed',dashedValue:[4,4]}}}); });
+  const ro=document.getElementById('dReadout');
+  ch.subscribeAction('onCrosshairChange',c=>{ const k=c&&c.kLineData; if(!k||!ro) return; const hm=new Date(k.timestamp).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hour12:false});
+    ro.innerHTML=`<b>${hm}</b> O ${fmtN(k.open)} H ${fmtN(k.high)} L ${fmtN(k.low)} C <b class="${k.close>=k.open?'pos':'neg'}">${fmtN(k.close)}</b> · vol ${big(k.volume)}${k.vwap!=null?` · vwap ${fmtN(k.vwap)}`:''}${k.iex?' · IEX':''}`; });
+  const rs=()=>{ try{ ch.resize(); }catch(e){} }; const ob=window.ResizeObserver?new ResizeObserver(rs):null; if(ob) ob.observe(el);
+  window.addEventListener('orientationchange',()=>setTimeout(rs,250)); window.addEventListener('resize',rs);
+  D.kc={el,ob}; return ch;
+}
+function kDispose(){ if(D.kc){ try{ D.kc.ob&&D.kc.ob.disconnect(); window.klinecharts.dispose(D.kc.el); }catch(e){} D.kc=null; } }
 function daily(T){
   const B=T.bars; if(!B||!B.daily||B.daily.length<3) return '';
   const d=B.daily, W=1000, H=300, P={l:62,r:16,t:14,b:26}, VH=46, PH=H-P.t-P.b-VH-8;
@@ -123,7 +178,8 @@ function wire(tk){
   sh.querySelectorAll('.dnav').forEach(b=>b.onclick=()=>go(b.dataset.go,true));
   const ex=sh.querySelector('#dExp'); if(ex) ex.querySelectorAll('button').forEach(b=>b.onclick=()=>{ D.exp=+b.dataset.i; paint(true); });
   if(T&&T.trades) ['mav','ledger'].forEach(k=>{ const el=sh.querySelector('#dCurve_'+k); const b=T.trades[k]; if(el&&b&&b.curve&&b.curve.length>1) lineChart(el, b.curve); else if(el) el.remove(); });
-  // chart touch readout
+  if(sh.querySelector('#kChart')&&T){ try{ kInit(T); }catch(err){ console.warn('KLineChart failed, using SVG chart',err); D.kfail=true; kDispose(); const cb=sh.querySelector('.kbox'); const card=cb&&cb.closest('.dcard'); if(card){ card.innerHTML='<h3>Intraday · 5m</h3>'+intradaySvg(T); } } }
+  // chart touch readout (SVG fallback)
   const svg=sh.querySelector('.ichart'); if(svg&&T&&T.bars){ const bars=T.bars.bars, vw=T.bars.vwap||[], ro=sh.querySelector('#dReadout'), xh=svg.querySelector('.xh'), xv=svg.querySelector('.xv');
     const pl=+svg.dataset.pl, pr=+svg.dataset.pr;
     const mv=e=>{ const pt=(e.touches?e.touches[0]:e), r=svg.getBoundingClientRect(); const x=(pt.clientX-r.left)/r.width*1000; const s=Math.floor((x-pl)/((1000-pl-pr)/78));
@@ -138,9 +194,9 @@ function wire(tk){
   hd.addEventListener('touchend',e=>{ if(y0==null) return; const t=e.changedTouches[0], dy=t.clientY-y0, dx=t.clientX-x0; sh.style.transform=''; y0=null;
     if(dy>90) close(); else if(Math.abs(dx)>80&&Math.abs(dy)<40){ const A=O.FEED.allowlist||[], i=A.indexOf(D.open); go(A[(i+(dx<0?1:-1)+A.length)%A.length],true); } });
 }
-function paint(keep){ const sh=$('#sheet'), body=sh.querySelector('#dBody'), st=keep&&body?body.scrollTop:0; sh.innerHTML=build(D.open); wire(D.open); const nb=sh.querySelector('#dBody'); if(nb&&keep) nb.scrollTop=st; }
+function paint(keep){ kDispose(); const sh=$('#sheet'), body=sh.querySelector('#dBody'), st=keep&&body?body.scrollTop:0; sh.innerHTML=build(D.open); wire(D.open); const nb=sh.querySelector('#dBody'); if(nb&&keep) nb.scrollTop=st; }
 function show(tk){ if(!O.FEED) return; const first=D.open==null; if(D.open!==tk) D.exp=0; D.open=tk; paint(!first&&false); document.body.classList.add('sheet-open'); $('#scrim').classList.add('on'); $('#sheet').classList.add('on'); document.title=`${tk} · Octostock`; }
-function hide(){ D.open=null; document.body.classList.remove('sheet-open'); $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); document.title='Octostock'; }
+function hide(){ kDispose(); D.open=null; document.body.classList.remove('sheet-open'); $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); document.title='Octostock'; }
 function fromHash(){ const m=location.hash.match(/ticker=([A-Z.]{1,6})/i); if(m) show(m[1].toUpperCase()); else hide(); }
 function go(tk, replace){ if(!tk) return; const h='#ticker='+tk; if(replace&&D.open){ history.replaceState(null,'',h); fromHash(); } else { D.pushed=true; location.hash=h; } }
 function close(){ if(D.pushed&&history.state!=='x'){ D.pushed=false; history.back(); setTimeout(()=>{ if(D.open) { history.replaceState(null,'',location.pathname+location.search); hide(); } },350); } else { history.replaceState(null,'',location.pathname+location.search); hide(); } }
