@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saturday Golf</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEKUlEQVR4nO3dPXIUVxiF4cZl7wHHpM4U4MCJN4IdsyDHZiVOCEiUkRKzCBIH7ZqiCjMFOvfnu7efJ6L4Ud1Sv3PUQjPSs+evXh7wVD/MPgBrExARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQkR9nH2BbH9+8O47jw8PDi8fH83d+/uPXqSfqQkDdfXh4+O9Xv/w09SBd+BA2ztv3n96+/zT7FI1ZoNFuDf22xSBZoGn2GCQLNNnqg2SBqlh0kCxQLcsNkgUqapVBskCl1R8kC7SGsoNkgVZScJAs0JLqDJIFWliFQbJAO5g4SBZoH1MGyQJtaOQgWaBtjRkkC7S/roNkga6i0yBZoMtpO0gW6KJaDZKArqvJxzIBXU7beyABXUiPz+cFtL+u/w8koJ0N+JqGgPY07MthAtrK+Od1CGgTs54SJKC1TX9uq4BWNT2dk4AWU6SbGwEto1o6JwEtoGY6JwHVVbmbGwFVtEQ6JwEVslA3NwIqYcV0TgKabN10TgKaY/VubgQ02jbpnAQ0yIvHR9+pnqe4/aiDLXldWF9713MIiJCAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIis+srUj2/e3fnTLV9EXNNKAd2P5mt/U0xdrRHQt6fztX8ro06qB5Sk8+XbkVFzpW+iW9XT7w1SdIH6XWlT1FbFBRqwE6aolXIBDbu0GmqiVkCDL6qGcoUCmnI5NRSqEtDEC6mhRJWAWFSJgKZvwPQDrGt+QEUuXpFjLGd+QCxtckClHvelDrMKC0RkZkAFH/EFj1ScBSIiICICIjItoLJ3G2UPVpMFIiIgIgIiIiAiAiIiICICIiIgIgIiMi2gsq8NLXuwmiwQEQERERCRmQEVvNsoeKTiLBCRyQGVesSXOswqLBCR+QEVedwXOcZy5gd0FLh40w+wrhIBsa4qAU3cAPOTqBLQMelCqidUKKBj+OVUT65WQMfAi6qeJsoFdAy5tOpppeh3qj8vcI8XiUqnrYoLdNP8YqunuaILdNNqiqTTSfWATklG0ulqjYBOn6fgR14WsVJAn5NIEaVvoqnv2fNXL2efob0/X/8++wj/7++//pl9hMbWCKhsEL3VD65KQJdNJFEhrzkByaWT8UmNC0g0g42JaURA0pmod0bdP41Xz1y93//dA6pwo3dlvd//7oG2tc890JfE1MnOn4XdJ6knqHB7UCWg+y6bV4VE7lsjoO9VNrj6QXyvPQNiGE/nICIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICL/Am0YAq/Q+uAXAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD+klEQVR4nO3dPXJTVxzG4Usm2QOpadOpIEWabISkZgdsJHVYSRoXpHBH65pF0KTQjIYJfm19nI//uX6ekg9zx+enV7IsmVev373d4DE/zL4A6hIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB9GPsy9gD758/LRt28Ph8Ob+/vgrP//x69QrasNytPRwODwcDrOvohnL0d7D4XC3bdu2/fbLT5Mv5TaWo6O7z1/vPn+dfRXXsxzdnfpYbkgsxzjLDYnlGG2hIbEc09QfEssxWeUhsRxVFBwSy1FLqSGxHEVVGBLLUdrcIbEca5gyJJZjJYOHxHIsacyQWI6F9R4Sy7EHnYbEcuxH8yGxHDvUakgsx27dPiTi2K3b71zEsUOtHnOIYz+af0Erjj3o9DyHOBbW+0l0cSxpzPdWxLGSwd+4F8capryeQxylzX2xoDiKqvAaUnHUUqGJE3FUUSqLI3FMVrCJE3FMUzmLI3GMVr+JE3GMs1AWR+LobrkmTsTR0bpZHImjvTf39/v4UZPiaOn0c0j3wavPm9lZGZs4eII4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxEi72p6cvHT+m39vEms1IWiOOJINIfE0oTpeM4M4v0FyVyo6JxXJ3F9x9EIler+IC0SRmdPtqLUms5Oh2kCblOoeXofRM3IZeqEseYk9PHRUrEMfLM9HG++XGMPy19nGl+HJQ1OY5ZN2LjcY6Zccw9IX08y90K0bQ4KtxwK1xDZZaDaE4cdW6yda6kIMtBJA4icRBNiKPa3Xy166nDchCJg0gcROIgEgeROIjEQSQOoglxVHv/SLXrqcNyEImDSBxEc+Koczdf50oKshxE0+KocJOtcA2VWQ6imXHMveGajWdNXo5ZJ6SMc7hbIZofx/gbsdk40/w4trGnpYzzlYhjG3VmyrhIlTi2/ienjEvV+lGTx/Nr/kYSWVyn0HKctD1LZVyt1nKcNJkQWdyoaBxHVyciiyZKx3H07Un7/1ZGWiCObylgpMXieMKf73+f9U9/+PfDrH+6q1ev372dfQ2Pm3jY4/391z+zL+ERk+N4UQVcZ2I3Q+OQQhPDchkRhyY66V1J3zhkMUC/RDo+fa6MMfp9njvGUfMR+P70+zx7zLGwtR9z/I9KmtjVVytPkMuzXsrzHBd5Ud3UfHxWN45LlYqp5mFfaj9x0FzFlwlShDiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIg+g99i/YkH+ZEKwAAAABJRU5ErkJggg==">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Golf">
+<meta name="theme-color" content="#185e37">
+<style>
+ body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;background:#f6f1df;color:#1b1b1b;text-align:center}
+ header{background:#185e37;color:#fff;padding:18px 12px;font-size:28px;font-weight:700}
+ #status{margin:18px 14px;padding:18px;border-radius:18px;background:#fff;border:3px solid #c9a227;font-size:30px;font-weight:700;line-height:1.25}
+ #status small{display:block;font-size:20px;font-weight:400;margin-top:8px;color:#444}
+ .btn{display:block;width:calc(100% - 28px);margin:14px;padding:30px 10px;font-size:38px;font-weight:700;border-radius:22px;border:4px solid #185e37;background:#fff;color:#185e37}
+ .btn.on{background:#185e37;color:#fff}
+ .btn.pending{border-style:dashed}
+ #skip{border-color:#a33;color:#a33}
+ #skip.on{background:#a33;color:#fff}
+ #msg{margin:16px 14px;font-size:22px;color:#333;min-height:60px}
+ #msg.ok{background:#d9f2e0;border:4px solid #185e37;color:#0d3d22;border-radius:18px;padding:22px 12px;font-size:34px;font-weight:700;line-height:1.25}
+ #msg.ok small{display:block;font-size:20px;font-weight:400;margin-top:8px}
+ #msg.bad{background:#fde3e3;border:4px solid #a33;color:#7a1f1f;border-radius:18px;padding:18px 12px;font-size:28px;font-weight:700}
+ #msg.wait{font-size:28px;font-weight:700;color:#185e37}
+ #nokey{display:none;margin:30px 20px;font-size:26px}
+</style></head><body>
+<header>⛳ Saturday Golf</header>
+<div id="nokey">This page needs the special link Nick sent you. Please ask Nick.</div>
+<div id="main">
+ <div id="status">Loading…</div>
+ <button class="btn" data-course="Sims">Sims</button>
+ <button class="btn" data-course="Auburn Hills">Auburn Hills</button>
+ <button class="btn" data-course="Tex Consolver">Tex Consolver</button>
+ <button class="btn" id="skip">Skip next Saturday</button>
+ <div id="msg"></div>
+</div>
+<script>
+// No secrets live in this file. The private channel key comes from the home-screen link itself:
+//   https://<site>/#k=<long random key>
+// (the part after # is never sent to any server). It is remembered on this phone only.
+// A tap POSTs Dad's full choice to two free relays (textdb.dev + ntfy.envs.net); Nick's computer
+// reads it back (sync_choice.py) and applies it. Nothing for Dad to send or sign in to.
+const q = new URLSearchParams(location.hash.slice(1));
+if (q.get("k")) localStorage.setItem("k", q.get("k"));
+const KEY = (localStorage.getItem("k")||"").replace(/[^A-Za-z0-9]/g,"");
+if (!KEY) { document.getElementById("main").style.display="none"; document.getElementById("nokey").style.display="block"; }
+let S = null;
+const fmt = d => new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+const pend = JSON.parse(localStorage.getItem("pending")||"{}");
+if (pend.at && Date.now()-pend.at > 3*86400000) { delete pend.course; delete pend.skip; delete pend.at; }
+const save = () => localStorage.setItem("pending",JSON.stringify(pend));
+const isSkipped = () => pend.skip!==undefined ? pend.skip : (S.skipped||[]).includes(S.skip_target);
+function render(){
+  if(!S) return;
+  const el = document.getElementById("status");
+  let h;
+  if (S.paused) h = "Booking is paused";
+  else if (S.next_saturday_booked) h = fmt(S.next_saturday)+":<br>"+S.next_saturday_booked;
+  else h = fmt(S.next_saturday)+":<br>Nothing booked yet";
+  const course = pend.course || S.course;
+  h += "<small>Books itself every Saturday just after midnight at "+course+"</small>";
+  el.innerHTML = h;
+  document.querySelectorAll("[data-course]").forEach(b=>{
+    b.classList.toggle("on", b.dataset.course===course);
+    b.classList.toggle("pending", !!pend.course && b.dataset.course===pend.course && pend.course!==S.course);
+  });
+  const sk = document.getElementById("skip");
+  sk.classList.toggle("on", isSkipped());
+  sk.textContent = isSkipped() ? "✓ Skipping "+fmt(S.skip_target) : "Skip next Saturday";
+}
+function post(url, body){
+  const c = new AbortController(); const to = setTimeout(()=>c.abort(), 12000);
+  return fetch(url,{method:"POST",body:body,headers:{"Content-Type":"text/plain"},signal:c.signal})
+    .then(r=>{ clearTimeout(to); if(!r.ok) throw new Error(r.status); return true; });
+}
+// Sends the FULL choice (course + skip yes/no), so the newest tap always contains the older ones.
+function sendChoice(then, undo){
+  const msg = JSON.stringify({v:1, id:Math.random().toString(36).slice(2,10), ts:Date.now(),
+    course: pend.course || S.course, skip:{date:S.skip_target, on:isSkipped()}});
+  const m = document.getElementById("msg"); m.className="wait"; m.textContent="Saving…";
+  const tries = [post("https://textdb.dev/api/data/"+KEY, msg), post("https://ntfy.envs.net/"+KEY, msg)]
+    .map(p=>p.then(()=>true,()=>false));
+  Promise.all(tries).then(r=>{
+    if (r.some(Boolean)) { pend.at=Date.now(); save(); render(); then(); }
+    else {
+      undo(); render(); m.className="bad"; m.innerHTML="Didn’t save. Check your internet and tap again.";
+    }
+  });
+}
+function ok(html){ const m=document.getElementById("msg"); m.className="ok"; m.innerHTML="✅ Got it!<br>"+html+"<small>Nothing else to do.</small>"; window.scrollTo(0,document.body.scrollHeight); }
+document.querySelectorAll("[data-course]").forEach(b=>b.onclick=()=>{
+  if(!S) return;
+  const prev = pend.course; pend.course=b.dataset.course;
+  sendChoice(()=>ok("Next booking ("+fmt(S.skip_target)+"):<br>"+pend.course),
+             ()=>{ if(prev===undefined) delete pend.course; else pend.course=prev; save(); });
+});
+document.getElementById("skip").onclick=()=>{
+  if(!S) return;
+  const prev = pend.skip; pend.skip = !isSkipped();
+  sendChoice(()=>ok(pend.skip ? "Skipping "+fmt(S.skip_target)+".<br>No tee time will be booked." : "Back on: "+fmt(S.skip_target)+"<br>will be booked."),
+             ()=>{ if(prev===undefined) delete pend.skip; else pend.skip=prev; save(); });
+};
+fetch("status.json?"+Date.now()).then(r=>r.json()).then(j=>{
+  S=j;
+  if (pend.course && pend.course===S.course) delete pend.course;               // confirmed by the booker
+  if (pend.skip!==undefined && (S.skipped||[]).includes(S.skip_target)===pend.skip) delete pend.skip;
+  save(); render();
+}).catch(()=>{document.getElementById("status").textContent="Can't load. Check your internet.";});
+</script></body></html>
