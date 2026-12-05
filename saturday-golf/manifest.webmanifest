@@ -1,9 +1,8 @@
 {
   "name": "Saturday Golf",
   "short_name": "Golf",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#185e37",
   "theme_color": "#185e37",
-  "start_url": "./",
   "icons": []
 }
