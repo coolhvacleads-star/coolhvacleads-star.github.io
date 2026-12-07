@@ -214,6 +214,20 @@ function render(){
   const BR=WI.briefing;
   $('#briefMeta').textContent = BR?BR.date:'—';
   $('#briefing').innerHTML = BR? BR.text.split('\n').filter(Boolean).map(l=> l.startsWith('#')?`<h1>${esc(l.replace(/^#+\s*/,''))}</h1>`:`<p>${esc(l).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>`).join('') : '<div class="empty">No briefing</div>';
+  // intraday slate (William)
+  const SL=WI.slate||[], SHR=WI.slate_hit_rate||{};
+  const slToday=(F.generated_at||'').slice(0,10);
+  const WINL={day:'8:15 day',am:'10:30 am',noon:'12:30 noon',power:'2:00 power',alert:'alert'};
+  const slWhen=r=>{ const lab=WINL[String(r.window||'').toLowerCase()]||r.window||''; return (r.date&&r.date!==slToday)?`${dshort(r.date)} ${lab}`:lab; };
+  const slDir=d=>{ const u=String(d||'').toUpperCase(); return u==='UP'?'pos':u==='DOWN'?'neg':'flat'; };
+  const slHit=r=>{ const res=String(r.result||''); if(/^HIT/i.test(res)) return '<span class="pos">HIT</span>'; if(/^MISS/i.test(res)) return '<span class="neg">MISS</span>'; return '<span class="flat">open</span>'; };
+  const nToday=SL.filter(r=>r.date===slToday).length;
+  $('#slateMeta').textContent = SHR.scored
+    ? `${nToday} today · slate hit rate ${SHR.hits}/${SHR.scored}${SHR.pct!=null?` (${Math.round(SHR.pct)}%)`:''}`
+    : `${nToday||SL.length} today`;
+  $('#slate').innerHTML = SL.length
+    ? `<div class="tablewrap slatewrap"><table><tr><th>slate</th><th>ticker</th><th>call</th><th class="n">conf</th><th class="n">ref</th><th class="n">target</th><th class="n">invalid</th><th>hit</th><th>reason</th></tr>${SL.map(r=>`<tr><td class="mono">${esc(slWhen(r))}</td><td><b>${esc(r.ticker)}</b>${r.qualifies==='true'?' <span class="slate-star" title="qualifies">★</span>':''}</td><td class="${slDir(r.direction)}">${esc(String(r.direction||'').toUpperCase())}</td><td class="n">${r.confidence!==''&&r.confidence!=null?esc(r.confidence)+'%':'—'}</td><td class="n">${esc(r.ref||'—')}</td><td class="n">${esc(r.target||'—')}</td><td class="n mono">${esc(r.invalidation||'—')}</td><td>${slHit(r)}</td><td class="slate-rsn" title="${esc(r.reason||'')}">${esc(r.reason||'')}</td></tr>`).join('')}</table></div>`
+    : '<div class="empty">No intraday slate yet</div>';
   // tape flags
   const TF=F.tape_flags||[]; $('#tapeMeta').textContent = `${TF.length} today · newest ${TF[0]?t5(TF[0].ts_ct):'—'}`;
   $('#tapeflags').innerHTML = TF.map(f=>`<div class="fl"><span><b>${esc(f.ticker)}</b> <span class="${/UP|RECLAIM/.test(f.flag)?'pos':/DOWN|LOSS|FAIL/.test(f.flag)?'neg':''}">${esc(f.flag)}</span></span><span class="sub" style="margin:0">${esc(t5(f.ts_ct))} @ ${fmtN(f.price)}</span></div>`).join('') || '<div class="empty">No tape flags yet today</div>';
