@@ -1,1 +1,1 @@
-window.OCTO_CFG={"topic": "octofeed-b882fa5b293f1a20ad41", "pubkey": "xbpxPX4M9Xx9LUvGvVxPaATXAaKo3M8L+hGFbEdqhXU="};
+window.OCTO_CFG={"topic": "octofeed-b882fa5b293f1a20ad41", "pubkey": "xbpxPX4M9Xx9LUvGvVxPaATXAaKo3M8L+hGFbEdqhXU=", "gh_raw": "https://raw.githubusercontent.com/coolhvacleads-star/octofeed/feed/feed.json"};
