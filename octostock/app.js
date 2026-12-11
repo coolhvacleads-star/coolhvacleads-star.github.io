@@ -131,6 +131,7 @@ function hbars(rows, keyLabel){
 /* ---------- render ---------- */
 function render(){
   const F=FEED; setFresh();
+  try{ if(window.OctoTAUI) OctoTAUI.trend(F); }catch(e){ console.warn('trend',e); }
   try{ if(window.OctoLive) OctoLive.render(F); }catch(e){ console.warn('live',e); }
   $('#session').textContent = ({open:'market open',pre:'pre-market',post:'after close',closed:'closed',weekend:'weekend'})[F.session]||F.session;
   $('#session').className = 'chip session ' + (F.session==='open'?'open':'');

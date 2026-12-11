@@ -15,7 +15,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1207b">
+<link rel="stylesheet" href="style.css?v=1211a">
 </head>
 <body>
 <div class="paper-band" role="note"><span>PAPER TRADING</span><span>NO REAL MONEY</span><span>PAPER TRADING</span><span>SIMULATED BOOK</span><span>PAPER TRADING</span><span>NO REAL MONEY</span><span>PAPER TRADING</span><span>SIMULATED BOOK</span></div>
@@ -34,7 +34,7 @@
 </header>
 <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
 <nav class="jump" id="jump">
-  <a href="#s-live" class="hot">Live</a><a href="#s-pnl">P&amp;L</a><a href="#s-book">Book</a><a href="#s-mkt">Market</a><a href="#s-health">Health</a><a href="#s-desk">Desk</a><a href="#s-dec">Decisions</a><a href="#s-trades">Trades</a><a href="#s-edge">Edge</a><a href="#s-steve">Universe</a><a href="#s-will">William</a><a href="#s-tape">Tape</a><a href="#s-gaps">Gaps</a>
+  <a href="#s-live" class="hot">Live</a><a href="#s-pnl">P&amp;L</a><a href="#s-book">Book</a><a href="#s-trend">Trend</a><a href="#s-mkt">Market</a><a href="#s-health">Health</a><a href="#s-desk">Desk</a><a href="#s-dec">Decisions</a><a href="#s-trades">Trades</a><a href="#s-edge">Edge</a><a href="#s-steve">Universe</a><a href="#s-will">William</a><a href="#s-tape">Tape</a><a href="#s-gaps">Gaps</a>
 </nav>
 <main id="app">
   <section id="s-live" class="card livecard"><div class="card-h"><h2>Live trades <em>Alpaca paper · read-only</em></h2><span class="sub" id="liveMeta"></span></div><div id="live"></div></section>
@@ -43,6 +43,7 @@
     <div class="card big" id="s-curve"><div class="card-h"><h2>Equity curve <em>cumulative realized</em></h2><div class="seg" id="bookSeg"><button data-b="mav_book" class="on">Maverick book</button><button data-b="ledger">Full ledger</button></div></div><div id="curve" class="chart"></div><div id="daily" class="chart short"></div></div>
     <div class="card" id="s-book"><div class="card-h"><h2>Positions board</h2><span class="sub" id="bookMeta"></span></div><div id="positions"></div><h3>Active exit plans</h3><div id="plans"></div></div>
   </section>
+  <section id="s-trend" class="card" style="display:none"><div class="card-h"><h2 id="trendTitle">Market trend</h2><span class="sub" id="trendMeta"></span></div><div id="trendBody"></div></section>
   <section id="s-mkt" class="card"><div class="card-h"><h2>Allowlist tape <em>12 names</em></h2><span class="sub" id="mktMeta"></span></div><div id="market" class="mkt"></div></section>
   <section id="s-health" class="card"><div class="card-h"><h2>Loop health</h2><span class="sub" id="healthMeta"></span></div><div id="loops" class="loops"></div></section>
   <section class="grid two">
@@ -81,9 +82,11 @@
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <script src="config.js?v=1207a"></script>
-<script src="app.js?v=1207b"></script>
+<script src="app.js?v=1211a"></script>
 <script src="live.js?v=1201a"></script>
 <script src="vendor/klinecharts/klinecharts-10.1.1.min.js?v=1204k"></script>
-<script src="detail.js?v=1207b"></script>
+<script src="ta.js?v=1211a"></script>
+<script src="ta_charts.js?v=1211a"></script>
+<script src="detail.js?v=1211a"></script>
 </body>
 </html>
