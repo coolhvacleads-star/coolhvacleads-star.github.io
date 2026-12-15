@@ -44,7 +44,14 @@ function render(F){
       '<div class="fl-net"><span class="fl-l">net vol</span><b class="'+(r.net>0?'pos':r.net<0?'neg':'flat')+'">'+kfmt(r.net)+'</b></div>'+
       '<div class="fl-mc">'+mini(r.net5)+'</div></div>';
   }
-  body.innerHTML = '<div class="fl-legend"><span><i class="fl-b"></i>buyers (at/near ask)</span><span><i class="fl-s"></i>sellers (at/near bid)</span><span class="fl-dim">bar = session buy % since 8:30 CT · mini chart = net volume per 5 min, last 2 h</span></div>'+rows+
+  const head='<div class="fl-head" aria-hidden="true">'+
+    '<span class="h-tk">Ticker</span>'+
+    '<span class="h-bar">Buy vs Sell<span class="h-sub"> session</span></span>'+
+    '<span class="h-30">30-min buy %<span class="h-sub"> \u25b2/\u25bc vs session</span></span>'+
+    '<span class="h-tr"><i class="pos">Buy</i> / <i class="neg">Sell</i> trades</span>'+
+    '<span class="h-net">Net vol</span>'+
+    '<span class="h-mc">Last 2h<span class="h-sub"> 5-min</span></span></div>';
+  body.innerHTML = '<div class="fl-legend"><span><i class="fl-b"></i>buyers (at/near ask)</span><span><i class="fl-s"></i>sellers (at/near bid)</span><span class="fl-dim">bar = session buy % since 8:30 CT · mini chart = net volume per 5 min, last 2 h</span></div>'+head+rows+
     '<div class="fl-foot">'+esc(fl.note||'')+' Source: '+esc(fl.source||'')+'. ▲/▼ = last 30 min buy % is 5+ points above/below the session.</div>';
 }
 window.OctoFlow={render};

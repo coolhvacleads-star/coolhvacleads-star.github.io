@@ -308,3 +308,20 @@ table.legs td,table.legs th{padding:6px 7px}
   .fl-30{grid-area:x30;display:flex;gap:6px;align-items:baseline} .fl-30 em{display:inline;margin:0}
   .fl-tr{grid-area:trd} .fl-net{grid-area:net} .fl-row .fl-l{display:inline}
 }
+
+/* ---- Flow column labels (Dave 12/15) ---- */
+#s-flow .fl-head{display:grid;grid-template-columns:62px minmax(150px,1fr) 118px 112px 92px 80px;gap:12px;align-items:end;padding:2px 4px 6px;
+  font:600 9.5px/1.25 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#s-flow .fl-head .h-sub{display:block;font-weight:500;letter-spacing:.06em;text-transform:none;opacity:.8;font-size:9px}
+#s-flow .fl-head .h-net{text-align:right}
+#s-flow .fl-head i{font-style:normal} #s-flow .fl-head i.pos{color:var(--up,#36e39b)} #s-flow .fl-head i.neg{color:var(--down,#ff5a6e)}
+#s-flow .fl-head + .fl-row{border-top:1px solid var(--line2)}
+@media (min-width:901px) and (max-width:1100px){
+  #s-flow .fl-head,#s-flow .fl-row{grid-template-columns:56px minmax(130px,1fr) 104px 104px 78px 70px;gap:10px}
+}
+@media (max-width:900px){
+  #s-flow .fl-head{display:flex;flex-wrap:wrap;gap:3px 0;padding:0 2px 8px;letter-spacing:.08em}
+  #s-flow .fl-head > span + span::before{content:"\00b7";margin:0 7px;opacity:.6}
+  #s-flow .fl-head .h-sub{display:inline;margin-left:3px}
+  #s-flow .fl-head .h-sub::before{content:"("} #s-flow .fl-head .h-sub::after{content:")"}
+}
