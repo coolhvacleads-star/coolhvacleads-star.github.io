@@ -15,7 +15,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1215b">
+<link rel="stylesheet" href="style.css?v=1218a">
 </head>
 <body>
 <div class="paper-band" role="note"><span>PAPER TRADING</span><span>NO REAL MONEY</span><span>PAPER TRADING</span><span>SIMULATED BOOK</span><span>PAPER TRADING</span><span>NO REAL MONEY</span><span>PAPER TRADING</span><span>SIMULATED BOOK</span></div>
@@ -34,10 +34,50 @@
 </header>
 <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
 <nav class="jump" id="jump">
-  <a href="#s-live" class="hot">Live</a><a href="#s-pnl">P&amp;L</a><a href="#s-book">Book</a><a href="#s-trend">Trend</a><a href="#s-mkt">Market</a><a href="#s-flow">Flow</a><a href="#s-health">Health</a><a href="#s-desk">Desk</a><a href="#s-dec">Decisions</a><a href="#s-trades">Trades</a><a href="#s-edge">Edge</a><a href="#s-steve">Universe</a><a href="#s-will">William</a><a href="#s-tape">Tape</a><a href="#s-gaps">Gaps</a>
+  <a href="#s-live" class="hot">Live</a><a href="#s-engine">Engine v1</a><a href="#s-pnl">P&amp;L</a><a href="#s-book">Book</a><a href="#s-trend">Trend</a><a href="#s-mkt">Market</a><a href="#s-flow">Flow</a><a href="#s-health">Health</a><a href="#s-desk">Desk</a><a href="#s-dec">Decisions</a><a href="#s-trades">Trades</a><a href="#s-edge">Edge</a><a href="#s-steve">Universe</a><a href="#s-will">William</a><a href="#s-tape">Tape</a><a href="#s-gaps">Gaps</a>
 </nav>
 <main id="app">
   <section id="s-live" class="card livecard"><div class="card-h"><h2>Live trades <em>Alpaca paper · read-only</em></h2><span class="sub" id="liveMeta"></span></div><div id="live"></div></section>
+  <section id="s-engine" class="card enginecard">
+    <div class="card-h"><h2>Autonomous Intraday Engine v1 <em>PAPER ONLY · ready for Mon 12/21 open</em></h2><span class="sub">updated Fri 12/18 after close</span></div>
+    <div class="eng-status">
+      <span class="tag up">Exit engine · live-paper · running</span>
+      <span class="tag up">20s watchdog loop · running</span>
+      <span class="tag up">NicksComp double-close isolation · live</span>
+      <span class="tag am">Signal engine + entry runner · idle after close, restarted in market hours</span>
+    </div>
+    <h3>Pipeline</h3>
+    <div class="eng-pipe">
+      <div class="eng-step"><b>1 · Signal engine</b><span>Steve · Day-1 spec + Black-Scholes delta fallback</span></div>
+      <i>→</i>
+      <div class="eng-step"><b>2 · Live signals</b><span>shared signal file (empty until Monday's session)</span></div>
+      <i>→</i>
+      <div class="eng-step"><b>3 · Auto runner</b><span>risk gate + entries · 20s exit engine + watchdog</span></div>
+      <i>→</i>
+      <div class="eng-step"><b>4 · Alpaca Paper</b><span>equity $71,243.69 · flat, 0 open</span></div>
+    </div>
+    <div class="grid two eng-two">
+      <div>
+        <h3>Day-1 roster</h3>
+        <ul class="eng-list">
+          <li><span class="tag vi">Tier 1 · Semis</span> <b>AMD, MU, NVDA</b> + <b>AVGO</b> only when ATM spread &lt; 5% — <code>viper_combo_v1</code>, unfiltered</li>
+          <li><span class="tag am">Tier 2</span> <b>META, TSLA, ORCL</b> — intraday needs <b>ML ≥ 0.42</b></li>
+          <li><span class="tag">Big mover</span> any roster ticker, <b>ML ≥ 0.45</b> on both tiers · $200 cap · no 0DTE</li>
+          <li>Non-roster names (SPY, QQQ, IWM, AAPL, SPCX…) are skipped while the Day-1 roster is enforced</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Hard guardrails <em class="sub">locked</em></h3>
+        <div class="eng-guards">
+          <span>PAPER ONLY, forever</span><span>1 lot max</span><span>$100 intraday / $200 big-mover cap</span>
+          <span>Max 1 open per ticker (3 sequential per ticker per day)</span><span>3 concurrent total</span><span>10 entries per day</span>
+          <span>Entries 8:35 AM–2:40 PM CT</span><span>0DTE intraday cutoff 1:30 PM CT</span>
+          <span class="stop">−30% hard stop · ceil(0.70 × fill)</span><span>2× → 30% trailing stop</span><span>2:50 PM CT EOD flatten</span>
+          <span>Limit orders only</span><span>Kill switch armed</span><span>NicksComp double-close isolation live</span>
+        </div>
+      </div>
+    </div>
+  </section>
   <section id="s-pnl" class="grid kpis"></section>
   <section class="grid two">
     <div class="card big" id="s-curve"><div class="card-h"><h2>Equity curve <em>cumulative realized</em></h2><div class="seg" id="bookSeg"><button data-b="mav_book" class="on">Maverick book</button><button data-b="ledger">Full ledger</button></div></div><div id="curve" class="chart"></div><div id="daily" class="chart short"></div></div>
