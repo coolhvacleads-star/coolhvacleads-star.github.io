@@ -1,10 +1,18 @@
 {
-  "updated": "2026-12-19T00:04-06:00",
+  "updated": "2026-12-19T05:05-06:00",
   "paused": false,
   "course": "Sims",
   "next_saturday": "2026-12-19",
   "next_saturday_booked": null,
   "skip_target": "2027-01-02",
   "skipped": [],
-  "booking": null
+  "booking": {
+    "result": "booked",
+    "date": "2026-12-26",
+    "time": "9:30 AM",
+    "course": "Sims",
+    "players": 4,
+    "confirmation": null,
+    "booked_at": "2026-12-19T05:05:55-06:00"
+  }
 }
