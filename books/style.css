@@ -23,3 +23,10 @@ th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-ali
 .card img{width:100%;max-width:260px;height:auto;display:block;margin:0 auto 12px;border-radius:4px}
 footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 @media (max-width:720px){.hero,.cards{grid-template-columns:1fr}.hero img.cover{max-width:320px;margin:0 auto;display:block}h1{font-size:1.7rem}}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin:18px 0 0;padding:0}
+.samples figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
+.samples img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+.samples figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.faq h3{font-size:1.08rem;margin:1.1em 0 .3em}
+.faq p{margin:.2em 0 .6em}
+h3{font-size:1.12rem}
