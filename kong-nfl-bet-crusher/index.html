@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070B14" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Kong: NFL Bet Crusher" />
+    <title>Kong: NFL Bet Crusher</title>
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/coolhvacleads-star/kong-nfl-bet-crusher/gh-pages/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://raw.githubusercontent.com/coolhvacleads-star/kong-nfl-bet-crusher/gh-pages/icons/icon-180.png" />
+    <script>
+    /* Preview host stores sounds and icons as base64 text; decode them to blobs before the app starts. */
+    (function () {
+      var blobs = {};
+      function load(path) {
+        try {
+          var x = new XMLHttpRequest();
+          x.open("GET", path + ".b64", false);
+          x.send(null);
+          if (x.status !== 200 && x.status !== 0) return null;
+          var bin = atob(x.responseText.replace(/\s+/g, ""));
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          var mime = path.indexOf(".m4a") > 0 ? "audio/mp4" : "image/png";
+          return URL.createObjectURL(new Blob([arr], { type: mime }));
+        } catch (e) { return null; }
+      }
+      function map(v) {
+        if (typeof v !== "string") return v;
+        var m = v.match(/(?:^|\/)((?:audio|icons)\/[^\/?#]+\.(?:m4a|png))$/);
+        if (!m) return v;
+        var key = m[1];
+        if (!(key in blobs)) blobs[key] = load("./" + key);
+        return blobs[key] || v;
+      }
+      if (window.Audio) {
+        var NA = window.Audio;
+        var WA = function (src) { return arguments.length ? new NA(map(src)) : new NA(); };
+        WA.prototype = NA.prototype;
+        window.Audio = WA;
+      }
+      function fix(root) {
+        var imgs = root.querySelectorAll ? root.querySelectorAll("img[src]") : [];
+        for (var i = 0; i < imgs.length; i++) {
+          var s = imgs[i].getAttribute("src");
+          if (s && /^\.\/(audio|icons)\//.test(s)) { var b = map(s); if (b !== s) imgs[i].setAttribute("src", b); }
+        }
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        fix(document);
+        new MutationObserver(function (muts) {
+          for (var i = 0; i < muts.length; i++) {
+            var mu = muts[i];
+            for (var j = 0; j < mu.addedNodes.length; j++) { var n = mu.addedNodes[j]; if (n.nodeType === 1) { if (n.tagName === "IMG") fix(n.parentNode || document); else fix(n); } }
+            if (mu.type === "attributes") fix(document);
+          }
+        }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+      });
+    })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-CwYtTLVI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BfxHXmrR.css">
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot-splash">
+        <img src="https://raw.githubusercontent.com/coolhvacleads-star/kong-nfl-bet-crusher/gh-pages/icons/icon-192.png" alt="Kong" class="boot-icon" />
+        <div class="boot-title">KONG: NFL BET CRUSHER</div>
+        <div class="boot-sub">Loading Week 16 analytics &amp; models...</div>
+      </div>
+    </div>
+  </body>
+</html>
