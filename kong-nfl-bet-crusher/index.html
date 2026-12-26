@@ -11,8 +11,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Kong: NFL Bet Crusher" />
     <title>Kong: NFL Bet Crusher</title>
-    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/coolhvacleads-star/kong-nfl-bet-crusher/gh-pages/icons/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="https://raw.githubusercontent.com/coolhvacleads-star/kong-nfl-bet-crusher/gh-pages/icons/icon-180.png" />
+    <link rel="icon" type="image/png" />
+    <link rel="apple-touch-icon" sizes="180x180" />
     <style>#kong-loading{z-index:2147483000;opacity:1;background:#070b14;width:100vw;height:100dvh;transition:opacity .35s;position:fixed;inset:0;overflow:hidden;-webkit-transform:translateZ(0)}#kong-loading.kong-loading-hide{opacity:0;pointer-events:none}#kong-loading video{object-fit:cover;object-position:center center;pointer-events:none;background:0 0;width:100%;height:100%;position:absolute;top:0;left:0}#kong-loading .kong-loading-label{left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;letter-spacing:2px;color:#fff;text-shadow:0 2px 8px #000000d9;pointer-events:none;font:800 13px/1 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;position:absolute}</style>
     <script>
     /* Preview host stores sounds and icons as base64 text; decode them to blobs before the app starts. */
@@ -64,8 +64,24 @@
       });
     })();
     </script>
-    <script type="module" crossorigin src="./assets/index-BEmjIS6k.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BfxHXmrR.css">
+    <script type="module" crossorigin src="./assets/index-Di-sk3jL.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D6WR5w82.css">
+    <script>
+    /* Favicon: the preview stores icons as base64, so point the tab icon at the decoded icon. */
+    (function () {
+      try {
+        var x = new XMLHttpRequest();
+        x.open("GET", "./icons/icon-192.png.b64", false);
+        x.send(null);
+        if (x.status !== 200 && x.status !== 0) return;
+        var bin = atob(x.responseText.replace(/\s+/g, ""));
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([arr], { type: "image/png" }));
+        document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(function (l) { l.href = url; });
+      } catch (e) {}
+    })();
+    </script>
   </head>
   <body>
     <div id="kong-loading" role="status" aria-label="Loading Kong: NFL Bet Crusher">
@@ -162,7 +178,7 @@
     </script>
     <div id="app">
       <div class="boot-splash">
-        <img src="https://raw.githubusercontent.com/coolhvacleads-star/kong-nfl-bet-crusher/gh-pages/icons/icon-192.png" alt="Kong" class="boot-icon" />
+        <img src="./icons/icon-192.png" alt="Kong" class="boot-icon" />
         <div class="boot-title">KONG: NFL BET CRUSHER</div>
         <div class="boot-sub">Loading Week 16 analytics &amp; models...</div>
       </div>
