@@ -124,9 +124,10 @@
          muted for autoplay. Respects the app mute setting (kong_audio_muted_v1). */
       (function () {
         var start = Date.now();
-        var MIN_MS = 4300;
-        var MAX_MS = 12000;
-        var LOOP_AT = 4.2917; /* gorilla loop starts here in the video (intro is 103 frames at 24fps) */
+        var MIN_MS = 13000; /* hold until the Trevor intro reaches the dancing gorillas (~12.4s) */
+        var MAX_MS = 20000;
+        var LOOP_AT = 12.4167; /* gorilla loop starts here (frame 298 at 24fps) after the Trevor Lawrence intro */
+        var MUSIC_AT = 10.6; /* music starts when the gorillas are revealed in the hair */
         var finished = false;
         var removed = false;
         var v = document.getElementById("kong-loading-video");
@@ -182,19 +183,34 @@
         }
         var tapEvs = ["pointerdown", "touchend", "click", "keydown"];
         function offTap() { tapEvs.forEach(function (t) { document.removeEventListener(t, onTap, true); }); }
+        var unlocked = false;
+        function unlockMusic() {
+          /* iPhone only allows sound after a tap: start the track muted inside the tap, then hold it at 0. */
+          if (unlocked || musicStarted || removed) return;
+          var m = getMusic();
+          if (!m) return;
+          try {
+            m.muted = true;
+            var p = m.play();
+            var done = function () { try { m.pause(); m.currentTime = 0; } catch (e) {} m.muted = false; unlocked = true; };
+            if (p && p.then) p.then(done).catch(function () {}); else done();
+          } catch (e) {}
+        }
         function onTap() {
           if (!tapArmed) return;
           tapArmed = false;
           offTap();
           if (loadingVisible()) startMusic(true);
         }
+        function onEarlyTap() { unlockMusic(); }
+        ["pointerdown", "touchend", "click"].forEach(function (t) { document.addEventListener(t, onEarlyTap, true); });
         function armTap() {
           if (tapArmed || removed) return;
           tapArmed = true;
           tapEvs.forEach(function (t) { document.addEventListener(t, onTap, true); });
         }
         function startMusic(fromTap) {
-          if (removed || finished || appMuted() || !loadingVisible()) return;
+          if (removed || appMuted() || !loadingVisible()) return;
           var m = getMusic();
           if (!m) return;
           try {
@@ -224,7 +240,19 @@
           }, 35);
           setTimeout(function () { try { m.pause(); } catch (e) {} }, 600);
         }
-        startMusic(false);
+        /* Music waits for the gorilla reveal (video time MUSIC_AT). */
+        var musicArmed = false;
+        function musicCue() {
+          if (musicArmed || musicStarted || removed) return;
+          if (!v || v.currentTime < MUSIC_AT) return;
+          musicArmed = true;
+          startMusic(false);
+        }
+        if (v) {
+          v.addEventListener("timeupdate", musicCue);
+          try { v.requestVideoFrameCallback && (function tick() { musicCue(); if (!musicArmed && !removed) v.requestVideoFrameCallback(tick); })(); } catch (e) {}
+        }
+        setInterval(musicCue, 100);
         // Retry video autoplay on the first touch in case it was held back.
         document.addEventListener("touchstart", tryPlay, { once: true, passive: true });
 
