@@ -1,8 +1,15 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_at": "2026-12-26T19:12:47Z",
+  "generated_at": "2026-12-27T03:12:06Z",
   "team_changes": [
+    {
+      "player": "Arron Mosby",
+      "position": "DE",
+      "from": "GB",
+      "last_week": 8,
+      "to": "NE"
+    },
     {
       "player": "Dean Lowry",
       "position": "DL",
@@ -39,6 +46,20 @@
       "to": "WSH"
     },
     {
+      "player": "Cooper Rush",
+      "position": "QB",
+      "from": "ATL",
+      "last_week": 2,
+      "to": "PIT"
+    },
+    {
+      "player": "Daniel Jones",
+      "position": "QB",
+      "from": "IND",
+      "last_week": 11,
+      "to": "ATL"
+    },
+    {
       "player": "Nick Mullens",
       "position": "QB",
       "from": "JAX",
@@ -53,25 +74,11 @@
       "to": "TB"
     },
     {
-      "player": "C.J. Gardner-Johnson",
-      "position": "S",
-      "from": "BUF",
-      "last_week": 6,
-      "to": "CHI"
-    },
-    {
       "player": "Darren Hall",
       "position": "S",
       "from": "WSH",
       "last_week": 5,
       "to": "ATL"
-    },
-    {
-      "player": "Jason Pinnock",
-      "position": "S",
-      "from": "NYG",
-      "last_week": 10,
-      "to": "GB"
     },
     {
       "player": "Ajani Cornelius",
@@ -211,9 +218,9 @@
     {
       "player": "Cooper Rush",
       "from": "ATL",
-      "to": null,
-      "status": "practice-squad",
-      "note": "ESPN practice-squad on PIT"
+      "to": "PIT",
+      "status": "active",
+      "note": "ESPN team PIT active; nflverse also had ATL"
     },
     {
       "player": "Craig Reynolds",
@@ -232,9 +239,9 @@
     {
       "player": "Daniel Jones",
       "from": "IND",
-      "to": null,
-      "status": "practice-squad",
-      "note": "ESPN practice-squad on ATL"
+      "to": "ATL",
+      "status": "active",
+      "note": "ESPN team ATL active; nflverse also had IND"
     },
     {
       "player": "Dare Ogunbowale",
@@ -242,13 +249,6 @@
       "to": null,
       "status": "absent",
       "note": "not on an ESPN roster"
-    },
-    {
-      "player": "David Moore",
-      "from": "CAR",
-      "to": null,
-      "status": "practice-squad",
-      "note": "ESPN practice-squad on CAR"
     },
     {
       "player": "David Sills V",
@@ -335,13 +335,6 @@
       "note": "ESPN practice-squad on BUF"
     },
     {
-      "player": "Gage Larvadain",
-      "from": "BAL",
-      "to": null,
-      "status": "practice-squad",
-      "note": "ESPN practice-squad on BAL"
-    },
-    {
       "player": "Gary Jennings Jr",
       "from": "LAC",
       "to": null,
@@ -424,20 +417,6 @@
       "to": null,
       "status": "practice-squad",
       "note": "ESPN practice-squad on LAC"
-    },
-    {
-      "player": "Jalen Moreno-Cropper",
-      "from": "NO",
-      "to": null,
-      "status": "practice-squad",
-      "note": "ESPN practice-squad on NO; matched Jalen Cropper to Jalen Moreno-Cropper"
-    },
-    {
-      "player": "Jalen Moreno-Cropper",
-      "from": "NO",
-      "to": null,
-      "status": "practice-squad",
-      "note": "ESPN practice-squad on NO"
     },
     {
       "player": "Jamaal Pritchett",
@@ -678,13 +657,6 @@
       "note": "ESPN practice-squad on MIN"
     },
     {
-      "player": "Phillip Dorsett II",
-      "from": "ARI",
-      "to": null,
-      "status": "practice-squad",
-      "note": "ESPN practice-squad on ARI"
-    },
-    {
       "player": "Pierre Strong Jr.",
       "from": "GB",
       "to": null,
@@ -746,13 +718,6 @@
       "to": null,
       "status": "absent",
       "note": "not on an ESPN roster"
-    },
-    {
-      "player": "Zamir White",
-      "from": "NO",
-      "to": null,
-      "status": "practice-squad",
-      "note": "ESPN practice-squad on NO"
     },
     {
       "player": "Zay Jones",
