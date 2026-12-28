@@ -30,3 +30,12 @@ footer{max-width:980px;margin:0 auto;padding:20px;color:var(--muted);font-size:1
 .faq h3{font-size:1.08rem;margin:1.1em 0 .3em}
 .faq p{margin:.2em 0 .6em}
 h3{font-size:1.12rem}
+.brand{font-weight:700;letter-spacing:.01em}
+.brand-sub{font-weight:400;color:var(--muted)}
+.eyebrow{margin:0 0 .35em;font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.fine{margin:.2em 0 0;font-size:.92rem;color:var(--muted)}
+ol.steps{padding-left:1.3em}
+ol.steps li{margin:.45em 0}
+body.sf{--accent:#6b5a2e}
+body.sf .btn{background:#1f2933;color:#f3e3b3;border-color:#1f2933}
+body.sf .btn.alt{background:#fff;color:#1f2933;border-color:#c9ced4}
