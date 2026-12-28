@@ -194,5 +194,28 @@
 </section>
 </main>
 <footer>Safety First: A Prepping Guide for Life &middot; Henley Wallace</footer>
+<script data-goatcounter="https://lifehelpers.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function () {
+  var rules = [
+    ["B0HWXCK66S", "/click/amazon/safety-first-hardcover", "Amazon click: Safety First hardcover"],
+    ["B0HWXMDV8L", "/click/amazon/safety-first-kindle", "Amazon click: Safety First Kindle"],
+    ["substack.com", "/click/substack/safety-first", "Substack click: Safety First"]
+  ];
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    for (var i = 0; i < rules.length; i++) {
+      if (href.indexOf(rules[i][0]) !== -1) {
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({ path: rules[i][1], title: rules[i][2], event: true });
+        }
+        return;
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
