@@ -134,6 +134,7 @@ function render(){
   try{ if(window.OctoTAUI) OctoTAUI.trend(F); }catch(e){ console.warn('trend',e); }
   try{ if(window.OctoLive) OctoLive.render(F); }catch(e){ console.warn('live',e); }
   try{ if(window.OctoFlow) OctoFlow.render(F); }catch(e){ console.warn('flow',e); }
+  try{ if(window.OctoHub2) OctoHub2.render(F); }catch(e){ console.warn('hub2',e); }
   $('#session').textContent = ({open:'market open',pre:'pre-market',post:'after close',closed:'closed',weekend:'weekend'})[F.session]||F.session;
   $('#session').className = 'chip session ' + (F.session==='open'?'open':'');
   // ticker
