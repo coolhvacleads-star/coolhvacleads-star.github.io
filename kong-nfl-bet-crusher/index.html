@@ -96,7 +96,7 @@
       } catch (e) {}
     })();
     </script>
-    <script type="module" crossorigin src="./assets/index-Dc6W8950.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/index-Dc6W8950.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DcDvMpls.css">
   </head>
   <body>
@@ -124,10 +124,12 @@
          muted for autoplay. Respects the app mute setting (kong_audio_muted_v1). */
       (function () {
         var start = Date.now();
-        var MIN_MS = 13000; /* hold until the Trevor intro reaches the dancing gorillas (~12.4s) */
+        var MIN_MS = 13000; /* hold until the gorillas have been dancing for ~5s (reveal at 7.875s) */
         var MAX_MS = 20000;
-        var LOOP_AT = 12.4167; /* gorilla loop starts here (frame 298 at 24fps) after the Trevor Lawrence intro */
-        var MUSIC_AT = 10.6; /* music starts when the gorillas are revealed in the hair */
+        var LOOP_AT = 11.5833; /* gorilla loop starts here (frame 279 at 24fps); frames 279-367 repeat the dance, joined seamlessly after frame 278 */
+        var MUSIC_AT = 7.875; /* first frame where the dancing gorillas show through Trevor's front hair (frame 190 at 24fps) */
+        var MUSIC_OFFSET = 3.22; /* skip the quiet lead-in of the track so the happy music is heard the moment the gorillas appear */
+        var APP_AT = 8.45; /* start the app bundle after the gorilla reveal so startup work cannot stutter the Trevor zoom */
         var finished = false;
         var removed = false;
         var v = document.getElementById("kong-loading-video");
@@ -143,11 +145,14 @@
             if (p && p.catch) p.catch(function () {});
           } catch (e) {}
         }
+        var loopSeeking = false;
         function loopGorillas() {
-          if (!v || removed) return;
-          try { v.currentTime = LOOP_AT; } catch (e) {}
+          if (!v || removed || loopSeeking) return;
+          loopSeeking = true;
+          try { v.currentTime = LOOP_AT; } catch (e) { loopSeeking = false; }
           tryPlay();
         }
+        if (v) v.addEventListener("seeked", function () { loopSeeking = false; });
         if (v) {
           v.loop = false;
           v.addEventListener("ended", loopGorillas);
@@ -200,7 +205,7 @@
           if (!tapArmed) return;
           tapArmed = false;
           offTap();
-          if (loadingVisible()) startMusic(true);
+          if (loadingVisible()) { try { var mm = getMusic(); if (mm && mm.currentTime < MUSIC_OFFSET) mm.currentTime = MUSIC_OFFSET; } catch (e) {} startMusic(true); }
         }
         function onEarlyTap() { unlockMusic(); }
         ["pointerdown", "touchend", "click"].forEach(function (t) { document.addEventListener(t, onEarlyTap, true); });
@@ -225,6 +230,14 @@
         function fadeMusic() {
           tapArmed = false;
           offTap();
+          if (actx && msrc) {
+            try {
+              gain.gain.cancelScheduledValues(actx.currentTime);
+              gain.gain.setValueAtTime(gain.gain.value, actx.currentTime);
+              gain.gain.linearRampToValueAtTime(0, actx.currentTime + 0.35);
+              msrc.stop(actx.currentTime + 0.4);
+            } catch (e) {}
+          }
           var m = music;
           if (!m) return;
           var steps = 10, i = 0, v0 = 1;
@@ -240,17 +253,110 @@
           }, 35);
           setTimeout(function () { try { m.pause(); } catch (e) {} }, 600);
         }
-        /* Music waits for the gorilla reveal (video time MUSIC_AT). */
+        /* Music waits for the gorilla reveal (video time MUSIC_AT).
+           Web Audio path: the track is decoded up front and scheduled on the audio clock to begin at the
+           reveal, starting MUSIC_OFFSET into the track. Once scheduled it starts on time even if app
+           startup keeps the page busy. Falls back to the <audio> element if Web Audio is unavailable. */
         var musicArmed = false;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var actx = null, gain = null, mbuf = null, msrc = null, scheduled = false, waStarted = false, waFailed = !AC;
+        var anchorWall = null, anchorMedia = 0;
+        function initWA() {
+          if (waFailed || actx) return;
+          try {
+            actx = new AC();
+            gain = actx.createGain();
+            gain.connect(actx.destination);
+            window.__kongLoadingAudioCtx = actx;
+            fetch("./audio/loading-music.m4a.b64").then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+              .catch(function () { return fetch("./audio/loading-music.m4a").then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+                var u8 = new Uint8Array(ab), s2 = ""; for (var i = 0; i < u8.length; i++) s2 += String.fromCharCode(u8[i]); return btoa(s2);
+              }); })
+              .then(function (txt) {
+                if (typeof txt !== "string") return;
+                var bin = atob(txt.replace(/\s+/g, ""));
+                var arr = new Uint8Array(bin.length);
+                for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                return new Promise(function (res, rej) { var p = actx.decodeAudioData(arr.buffer, res, rej); if (p && p.then) p.then(res, rej); });
+              })
+              .then(function (buf) { if (buf) { mbuf = buf; scheduleMusic(); } })
+              .catch(function () { waFailed = true; });
+          } catch (e) { waFailed = true; actx = null; }
+        }
+        function resumeWA() {
+          if (!actx) return;
+          try {
+            if (actx.state !== "running") {
+              var p = actx.resume();
+              if (p && p.then) p.then(function () { if (scheduled && !waStarted) { if (!scheduled) scheduleMusic(); } else if (!scheduled) scheduleMusic(); }).catch(function () {});
+            }
+          } catch (e) {}
+        }
+        ["pointerdown", "touchend", "touchstart", "click", "keydown"].forEach(function (t) { document.addEventListener(t, resumeWA, true); });
+        function videoNow() {
+          /* media time now, estimated from the last presented frame */
+          if (!v) return 0;
+          if (anchorWall === null || v.paused) return v.currentTime;
+          var est = anchorMedia + (performance.now() - anchorWall) / 1000;
+          return Math.max(v.currentTime, Math.min(est, v.currentTime + 0.25));
+        }
+        function scheduleMusic() {
+          if (!actx || !mbuf || removed) return;
+          if (appMuted() || !loadingVisible()) return;
+          if (actx.state !== "running") return; /* schedule only once the audio clock is actually running (after a tap on iPhone) */
+          if (scheduled && msrc) return;
+          var now = videoNow();
+          try {
+            if (msrc) { try { msrc.stop(); } catch (e) {} msrc = null; }
+            var src = actx.createBufferSource();
+            src.buffer = mbuf;
+            src.connect(gain);
+            gain.gain.cancelScheduledValues(actx.currentTime);
+            gain.gain.setValueAtTime(1, actx.currentTime);
+            if (now < MUSIC_AT) {
+              src.start(actx.currentTime + (MUSIC_AT - now), MUSIC_OFFSET);
+            } else {
+              src.start(0, MUSIC_OFFSET + (now - MUSIC_AT));
+            }
+            msrc = src;
+            scheduled = true;
+            window.__kongLoadingMusicScheduled = true;
+          } catch (e) { waFailed = true; }
+        }
+        function waTick() {
+          if (!actx || removed) return;
+          if (scheduled && !waStarted && actx.state === "running" && videoNow() >= MUSIC_AT - 0.01) {
+            waStarted = true; musicStarted = true; window.__kongLoadingMusicStarted = true;
+            window.__kongLoadingMusicStartVideoTime = videoNow();
+          }
+        }
         function musicCue() {
-          if (musicArmed || musicStarted || removed) return;
+          if (removed) return;
+          if (!waFailed && actx) {
+            if (mbuf && !scheduled) scheduleMusic();
+            waTick();
+            if (!waFailed) return;
+          }
+          if (musicArmed || musicStarted) return;
           if (!v || v.currentTime < MUSIC_AT) return;
           musicArmed = true;
+          try { var m = getMusic(); if (m) m.currentTime = MUSIC_OFFSET; } catch (e) {}
           startMusic(false);
         }
+        initWA();
+        if (actx) { try { actx.addEventListener("statechange", function () { if (actx.state === "running" && !waStarted) { if (!scheduled) scheduleMusic(); } }); } catch (e) {} }
+        resumeWA();
         if (v) {
           v.addEventListener("timeupdate", musicCue);
-          try { v.requestVideoFrameCallback && (function tick() { musicCue(); if (!musicArmed && !removed) v.requestVideoFrameCallback(tick); })(); } catch (e) {}
+          v.addEventListener("seeked", function () { anchorWall = null; if (scheduled && !waStarted) scheduleMusic(); });
+          v.addEventListener("playing", function () { anchorWall = null; });
+          try {
+            if (v.requestVideoFrameCallback) (function tick(now, meta) {
+              if (meta) { anchorWall = now; anchorMedia = meta.mediaTime; }
+              musicCue();
+              if (!removed) v.requestVideoFrameCallback(tick);
+            })();
+          } catch (e) {}
         }
         setInterval(musicCue, 100);
         // Retry video autoplay on the first touch in case it was held back.
@@ -282,33 +388,67 @@
       })();
     </script>
     <script>
-    /* Preview host stores the loading video and poster as base64 text; decode them before playback. */
+    /* Preview host stores the loading video and poster as base64 text; decode them before playback.
+       Async fetch + native data-URL decode keeps the main thread free for smooth playback. */
     (function () {
       function b64blob(path, mime) {
-        try {
-          var x = new XMLHttpRequest();
-          x.open("GET", path, false);
-          x.send(null);
-          if (x.status !== 200 && x.status !== 0) return null;
-          var bin = atob(x.responseText.replace(/\s+/g, ""));
-          var arr = new Uint8Array(bin.length);
-          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-          return URL.createObjectURL(new Blob([arr], { type: mime }));
-        } catch (e) { return null; }
+        return fetch(path).then(function (r) {
+          if (!r.ok) return null;
+          return r.text();
+        }).then(function (t) {
+          if (!t) return null;
+          return fetch("data:" + mime + ";base64," + t.replace(/\s+/g, "")).then(function (r) { return r.blob(); });
+        }).then(function (b) {
+          return b ? URL.createObjectURL(b) : null;
+        }).catch(function () { return null; });
       }
       var v = document.getElementById("kong-loading-video");
       var el = document.getElementById("kong-loading");
       if (!v || !el) return;
-      var jpg = b64blob("./video/gorilla-loading.jpg.b64", "image/jpeg");
-      if (jpg) { el.style.backgroundImage = "url('" + jpg + "')"; v.setAttribute("poster", jpg); }
-      var mp4 = b64blob("./video/gorilla-loading.mp4.b64", "video/mp4");
-      if (mp4) {
+      b64blob("./video/gorilla-loading.jpg.b64", "image/jpeg").then(function (jpg) {
+        if (jpg) { el.style.backgroundImage = "url('" + jpg + "')"; v.setAttribute("poster", jpg); }
+      });
+      b64blob("./video/gorilla-loading.mp4.b64", "video/mp4").then(function (mp4) {
+        if (!mp4) { try { window.__kongStartApp && window.__kongStartApp(); } catch (e) {} return; }
         v.muted = true;
         v.setAttribute("src", mp4);
         v.load();
         var p = v.play();
         if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+    <script>
+    /* Load the app bundle only after the gorilla reveal (video time APP_AT) so app startup work
+       cannot freeze the Trevor zoom. Fallbacks: video error/stall, or 11s after page start. */
+    (function () {
+      var APP_AT = 8.45;
+      var loaded = false;
+      var t0 = performance.now();
+      function go() {
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement("script");
+        s.type = "module";
+        s.crossOrigin = "";
+        s.src = "./assets/index-Dc6W8950.js";
+        s.onerror = function () { try { window.__kongLoadingDone && window.__kongLoadingDone(); } catch (e) {} };
+        document.head.appendChild(s);
       }
+      window.__kongStartApp = go;
+      var v = document.getElementById("kong-loading-video");
+      if (v) {
+        v.addEventListener("error", go);
+        try {
+          if (v.requestVideoFrameCallback) (function tick(now, meta) {
+            if (loaded) return;
+            if (meta && meta.mediaTime >= APP_AT) { go(); return; }
+            v.requestVideoFrameCallback(tick);
+          })();
+        } catch (e) {}
+        v.addEventListener("timeupdate", function () { if (v.currentTime >= APP_AT) go(); });
+      } else { go(); }
+      setTimeout(go, 11000);
     })();
     </script>
     <div id="app">
