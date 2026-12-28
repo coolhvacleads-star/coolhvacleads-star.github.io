@@ -1,0 +1,161 @@
+{
+ "updated_at": "2026-12-28T17:43:39Z",
+ "updated_ct": "Mon 11:43 AM CT",
+ "new_count": 67,
+ "new_published_today": 52,
+ "new_pressers": 35,
+ "total_count": 1204,
+ "bytes": 1449534,
+ "model": "gemini-3-flash-preview",
+ "sources": [
+  {
+   "name": "Pro Football Talk",
+   "url": "https://profootballtalk.nbcsports.com/feed/",
+   "type": "rss",
+   "status": 200,
+   "items": 30
+  },
+  {
+   "name": "Yahoo Sports",
+   "url": "https://sports.yahoo.com/nfl/rss/",
+   "type": "rss",
+   "status": 200,
+   "items": 47
+  },
+  {
+   "name": "CBS Sports",
+   "url": "https://www.cbssports.com/rss/headlines/nfl/",
+   "type": "rss",
+   "status": 200,
+   "items": 16
+  },
+  {
+   "name": "NFLTradeRumors",
+   "url": "https://www.nfltraderumors.co/feed/",
+   "type": "rss",
+   "status": 200,
+   "items": 10
+  },
+  {
+   "name": "Pro Football Rumors",
+   "url": "https://www.profootballrumors.com/feed",
+   "type": "rss",
+   "status": 200,
+   "items": 15
+  },
+  {
+   "name": "RotoWire",
+   "url": "https://www.rotowire.com/rss/news.php?sport=NFL",
+   "type": "rss",
+   "status": 200,
+   "items": 5
+  },
+  {
+   "name": "Dallas Cowboys YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCC0BPKJxAyxjQoRTYbpW0FQ",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 5
+  },
+  {
+   "name": "Green Bay Packers YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJtI-l6La0zniodFtSHYrBg",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 1
+  },
+  {
+   "name": "Los Angeles Chargers YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCUyz_gEY_N-KBU4zjt2s-uQ",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 1
+  },
+  {
+   "name": "New York Jets YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCROj9vBjc4ZW3AL4cd_BjHg",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 3
+  },
+  {
+   "name": "Chicago Bears YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCP0Cdc6moLMyDJiO0s-yhbQ",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 3
+  },
+  {
+   "name": "Atlanta Falcons YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCzjCfV3LHyarKbdb-2ScGZg",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 4
+  },
+  {
+   "name": "Carolina Panthers YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC6vl4XAyO5mZLczhFC8MgpA",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 2
+  },
+  {
+   "name": "New Orleans Saints YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCwuddf1JrodMlc5fYpVlrQA",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 0
+  },
+  {
+   "name": "Washington Commanders YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC2a0ENbCZqIO5C1fWXGXZXA",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 1
+  },
+  {
+   "name": "Houston Texans YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCa_FcpOBe8G6VAR18RYS-aA",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 0
+  },
+  {
+   "name": "New England Patriots YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCMm_V8YjmnZRhToXIqDYDuw",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 0
+  },
+  {
+   "name": "Buffalo Bills YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCcEvCxUe2Sm5W6MliEUv0vg",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 0
+  },
+  {
+   "name": "San Francisco 49ers YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCeIOarQkwmGhimim9cDUTng",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 0
+  },
+  {
+   "name": "Miami Dolphins YouTube pressers",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHUSfEzpSRkUUsRkk_aJwDw",
+   "type": "youtube-atom",
+   "status": 200,
+   "items": 0
+  },
+  {
+   "name": "nflverse injury reports",
+   "url": "https://github.com/nflverse/nflverse-data/releases/tag/injuries",
+   "type": "csv",
+   "status": 200,
+   "items": 32,
+   "week": 16
+  }
+ ],
+ "content_policy": "Original Summary by Kong write-ups only; no article bodies or post text stored."
+}
