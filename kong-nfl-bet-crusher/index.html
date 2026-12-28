@@ -124,12 +124,12 @@
          muted for autoplay. Respects the app mute setting (kong_audio_muted_v1). */
       (function () {
         var start = Date.now();
-        var MIN_MS = 13000; /* hold until the gorillas have been dancing for ~5s (reveal at 7.875s) */
+        var MIN_MS = 12500; /* hold until the gorillas have been dancing for ~5s (reveal at 7.875s) */
         var MAX_MS = 20000;
-        var LOOP_AT = 11.5833; /* gorilla loop starts here (frame 279 at 24fps); frames 279-367 repeat the dance, joined seamlessly after frame 278 */
-        var MUSIC_AT = 7.875; /* first frame where the dancing gorillas show through Trevor's front hair (frame 190 at 24fps) */
+        var LOOP_AT = 10.4583; /* gorilla loop: last frame (340) continues into frame 252 */ /* gorilla loop starts here (frame 279 at 24fps); frames 279-367 repeat the dance, joined seamlessly after frame 278 */
+        var MUSIC_AT = 7.0; /* frame 169 at 24fps: the highlighted strand first splits and the gorillas show */ /* first frame where the dancing gorillas show through Trevor's front hair (frame 190 at 24fps) */
         var MUSIC_OFFSET = 3.22; /* skip the quiet lead-in of the track so the happy music is heard the moment the gorillas appear */
-        var APP_AT = 8.45; /* start the app bundle after the gorilla reveal so startup work cannot stutter the Trevor zoom */
+        var APP_AT = 7.6; /* start the app bundle after the gorilla reveal so startup work cannot stutter the Trevor zoom */
         var finished = false;
         var removed = false;
         var v = document.getElementById("kong-loading-video");
@@ -164,10 +164,19 @@
         tryPlay();
         document.addEventListener("DOMContentLoaded", tryPlay);
 
-        /* ---- music ---- */
+        /* ---- music (v4) ----
+           Silent until the gorillas are first shown (video time MUSIC_AT), then the happy music plays
+           until the loading screen leaves. The music element is NEVER played before the reveal: the
+           old "unlock" played it muted inside the first tap, and on iPhone several touch events each
+           called play(), so later play() promises resolved after the element was unmuted and the
+           track ran audibly from its first note. iPhone sound is unlocked with a separate silent clip
+           and by resuming the Web Audio context inside the tap. Respects kong_audio_muted_v1. */
         var music = null;
         var musicStarted = false;
+        var elStarted = false;
         var tapArmed = false;
+        var MUSIC_SRC = "./audio/loading-music-v4.m4a";
+        var SILENT = "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
         function appMuted() {
           try { return localStorage.getItem("kong_audio_muted_v1") === "1"; } catch (e) { return false; }
         }
@@ -178,58 +187,158 @@
         function getMusic() {
           if (!music) {
             try {
-              music = new Audio("./audio/loading-music.m4a");
+              music = new Audio(MUSIC_SRC);
               music.preload = "auto";
               music.loop = false;
+              music.setAttribute("playsinline", "");
               window.__kongLoadingMusic = music;
             } catch (e) { music = null; }
           }
           return music;
         }
-        var tapEvs = ["pointerdown", "touchend", "click", "keydown"];
-        function offTap() { tapEvs.forEach(function (t) { document.removeEventListener(t, onTap, true); }); }
-        var unlocked = false;
-        function unlockMusic() {
-          /* iPhone only allows sound after a tap: start the track muted inside the tap, then hold it at 0. */
-          if (unlocked || musicStarted || removed) return;
-          var m = getMusic();
-          if (!m) return;
+        /* element fallback guard: the music element may only make sound from the reveal on */
+        function guardElement() {
+          var m = music;
+          if (!m || m.paused) return;
+          if (!elStarted || videoNow() < MUSIC_AT - 0.05 || appMuted() || !loadingVisible()) {
+            try { m.pause(); } catch (e) {}
+          }
+        }
+        setInterval(guardElement, 50);
+
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var actx = null, gain = null, mbuf = null, msrc = null, scheduled = false, waStarted = false, waFailed = !AC;
+        var anchorWall = null, anchorMedia = 0;
+        function initWA() {
+          if (waFailed || actx) return;
           try {
-            m.muted = true;
-            var p = m.play();
-            var done = function () { try { m.pause(); m.currentTime = 0; } catch (e) {} m.muted = false; unlocked = true; };
-            if (p && p.then) p.then(done).catch(function () {}); else done();
+            actx = new AC();
+            gain = actx.createGain();
+            gain.gain.value = 0; /* gate stays closed until the gorillas are shown */
+            gain.connect(actx.destination);
+            window.__kongLoadingAudioCtx = actx;
+            fetch(MUSIC_SRC + ".b64").then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+              .catch(function () { return fetch(MUSIC_SRC).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+                var u8 = new Uint8Array(ab), s2 = ""; for (var i = 0; i < u8.length; i++) s2 += String.fromCharCode(u8[i]); return btoa(s2);
+              }); })
+              .then(function (txt) {
+                if (typeof txt !== "string") return;
+                var bin = atob(txt.replace(/\s+/g, ""));
+                var arr = new Uint8Array(bin.length);
+                for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                return new Promise(function (res, rej) { var p = actx.decodeAudioData(arr.buffer, res, rej); if (p && p.then) p.then(res, rej); });
+              })
+              .then(function (buf) { if (buf) { mbuf = buf; scheduleMusic(); } })
+              .catch(function () { waFailed = true; });
+          } catch (e) { waFailed = true; actx = null; }
+        }
+        function videoNow() {
+          if (!v) return 0;
+          if (anchorWall === null || v.paused) return v.currentTime;
+          var est = anchorMedia + (performance.now() - anchorWall) / 1000;
+          return Math.max(v.currentTime, Math.min(est, v.currentTime + 0.25));
+        }
+        function scheduleMusic() {
+          if (!actx || !mbuf || removed || scheduled) return;
+          if (appMuted() || !loadingVisible()) return;
+          if (actx.state !== "running") return; /* only once the audio clock runs (after a tap on iPhone) */
+          var now = videoNow();
+          try {
+            var src = actx.createBufferSource();
+            src.buffer = mbuf;
+            src.connect(gain);
+            if (now < MUSIC_AT) {
+              src.start(actx.currentTime + (MUSIC_AT - now), MUSIC_OFFSET);
+            } else {
+              src.start(0, Math.min(mbuf.duration - 0.05, MUSIC_OFFSET + (now - MUSIC_AT)));
+            }
+            msrc = src;
+            scheduled = true;
+            window.__kongLoadingMusicScheduled = true;
+          } catch (e) { waFailed = true; }
+        }
+        function gate() {
+          /* open the gate exactly when the gorillas are shown; close it if the video is still before the reveal */
+          if (!gain || !actx || removed) return;
+          var open = scheduled && !appMuted() && loadingVisible() && videoNow() >= MUSIC_AT - 0.01;
+          try {
+            if (open && !waStarted) {
+              gain.gain.cancelScheduledValues(actx.currentTime);
+              gain.gain.setValueAtTime(1, actx.currentTime);
+              waStarted = true; musicStarted = true;
+              window.__kongLoadingMusicStarted = true;
+              window.__kongLoadingMusicStartVideoTime = videoNow();
+            } else if (!open && gain.gain.value !== 0 && !fading) {
+              gain.gain.cancelScheduledValues(actx.currentTime);
+              gain.gain.setValueAtTime(0, actx.currentTime);
+              if (waStarted && videoNow() < MUSIC_AT - 0.01) waStarted = false;
+            }
           } catch (e) {}
         }
-        function onTap() {
-          if (!tapArmed) return;
-          tapArmed = false;
-          offTap();
-          if (loadingVisible()) { try { var mm = getMusic(); if (mm && mm.currentTime < MUSIC_OFFSET) mm.currentTime = MUSIC_OFFSET; } catch (e) {} startMusic(true); }
+        var fading = false;
+
+        /* unlock on tap without touching the music track */
+        var silentEl = null, unlocked = false;
+        function unlock() {
+          if (removed) return;
+          try {
+            if (actx && actx.state !== "running") {
+              var p = actx.resume();
+              if (p && p.then) p.then(function () { scheduleMusic(); }, function () {});
+            }
+          } catch (e) {}
+          if (!unlocked && (waFailed || !actx)) {
+            try {
+              if (!silentEl) { silentEl = new Audio(SILENT); silentEl.setAttribute("playsinline", ""); }
+              var q = silentEl.play();
+              if (q && q.then) q.then(function () { unlocked = true; }, function () {}); else unlocked = true;
+            } catch (e) {}
+          } else if (actx && actx.state === "running" && !unlocked) {
+            /* play the silent clip too so the element fallback is allowed later */
+            try {
+              if (!silentEl) { silentEl = new Audio(SILENT); silentEl.setAttribute("playsinline", ""); }
+              var q2 = silentEl.play();
+              if (q2 && q2.then) q2.then(function () { unlocked = true; }, function () {}); else unlocked = true;
+            } catch (e) {}
+          }
+          if (tapArmed && videoNow() >= MUSIC_AT) { tapArmed = false; startMusic(true); }
         }
-        function onEarlyTap() { unlockMusic(); }
-        ["pointerdown", "touchend", "click"].forEach(function (t) { document.addEventListener(t, onEarlyTap, true); });
+        ["pointerdown", "touchstart", "touchend", "click", "keydown"].forEach(function (t) { document.addEventListener(t, unlock, true); });
+
         function armTap() {
-          if (tapArmed || removed) return;
           tapArmed = true;
-          tapEvs.forEach(function (t) { document.addEventListener(t, onTap, true); });
         }
         function startMusic(fromTap) {
+          /* <audio> fallback, only used when Web Audio is unavailable */
           if (removed || appMuted() || !loadingVisible()) return;
+          if (videoNow() < MUSIC_AT - 0.05) return;
           var m = getMusic();
           if (!m) return;
           try {
+            if (!elStarted) { try { m.currentTime = MUSIC_OFFSET + Math.max(0, videoNow() - MUSIC_AT); } catch (e) {} }
             m.muted = false;
+            elStarted = true;
             var p = m.play();
             if (p && p.then) {
-              p.then(function () { musicStarted = true; window.__kongLoadingMusicStarted = true; })
-               .catch(function () { if (!fromTap) armTap(); });
+              p.then(function () { musicStarted = true; window.__kongLoadingMusicStarted = true; window.__kongLoadingMusicStartVideoTime = videoNow(); })
+               .catch(function () { elStarted = false; if (!fromTap) armTap(); });
             } else { musicStarted = true; }
-          } catch (e) { if (!fromTap) armTap(); }
+          } catch (e) { elStarted = false; if (!fromTap) armTap(); }
+        }
+        function musicCue() {
+          if (removed) return;
+          if (!waFailed && actx) {
+            if (mbuf && !scheduled) scheduleMusic();
+            gate();
+            if (!waFailed) return;
+          }
+          if (elStarted || musicStarted) return;
+          if (!v || videoNow() < MUSIC_AT) return;
+          startMusic(false);
         }
         function fadeMusic() {
+          fading = true;
           tapArmed = false;
-          offTap();
           if (actx && msrc) {
             try {
               gain.gain.cancelScheduledValues(actx.currentTime);
@@ -253,102 +362,11 @@
           }, 35);
           setTimeout(function () { try { m.pause(); } catch (e) {} }, 600);
         }
-        /* Music waits for the gorilla reveal (video time MUSIC_AT).
-           Web Audio path: the track is decoded up front and scheduled on the audio clock to begin at the
-           reveal, starting MUSIC_OFFSET into the track. Once scheduled it starts on time even if app
-           startup keeps the page busy. Falls back to the <audio> element if Web Audio is unavailable. */
-        var musicArmed = false;
-        var AC = window.AudioContext || window.webkitAudioContext;
-        var actx = null, gain = null, mbuf = null, msrc = null, scheduled = false, waStarted = false, waFailed = !AC;
-        var anchorWall = null, anchorMedia = 0;
-        function initWA() {
-          if (waFailed || actx) return;
-          try {
-            actx = new AC();
-            gain = actx.createGain();
-            gain.connect(actx.destination);
-            window.__kongLoadingAudioCtx = actx;
-            fetch("./audio/loading-music.m4a.b64").then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
-              .catch(function () { return fetch("./audio/loading-music.m4a").then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
-                var u8 = new Uint8Array(ab), s2 = ""; for (var i = 0; i < u8.length; i++) s2 += String.fromCharCode(u8[i]); return btoa(s2);
-              }); })
-              .then(function (txt) {
-                if (typeof txt !== "string") return;
-                var bin = atob(txt.replace(/\s+/g, ""));
-                var arr = new Uint8Array(bin.length);
-                for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-                return new Promise(function (res, rej) { var p = actx.decodeAudioData(arr.buffer, res, rej); if (p && p.then) p.then(res, rej); });
-              })
-              .then(function (buf) { if (buf) { mbuf = buf; scheduleMusic(); } })
-              .catch(function () { waFailed = true; });
-          } catch (e) { waFailed = true; actx = null; }
-        }
-        function resumeWA() {
-          if (!actx) return;
-          try {
-            if (actx.state !== "running") {
-              var p = actx.resume();
-              if (p && p.then) p.then(function () { if (scheduled && !waStarted) { if (!scheduled) scheduleMusic(); } else if (!scheduled) scheduleMusic(); }).catch(function () {});
-            }
-          } catch (e) {}
-        }
-        ["pointerdown", "touchend", "touchstart", "click", "keydown"].forEach(function (t) { document.addEventListener(t, resumeWA, true); });
-        function videoNow() {
-          /* media time now, estimated from the last presented frame */
-          if (!v) return 0;
-          if (anchorWall === null || v.paused) return v.currentTime;
-          var est = anchorMedia + (performance.now() - anchorWall) / 1000;
-          return Math.max(v.currentTime, Math.min(est, v.currentTime + 0.25));
-        }
-        function scheduleMusic() {
-          if (!actx || !mbuf || removed) return;
-          if (appMuted() || !loadingVisible()) return;
-          if (actx.state !== "running") return; /* schedule only once the audio clock is actually running (after a tap on iPhone) */
-          if (scheduled && msrc) return;
-          var now = videoNow();
-          try {
-            if (msrc) { try { msrc.stop(); } catch (e) {} msrc = null; }
-            var src = actx.createBufferSource();
-            src.buffer = mbuf;
-            src.connect(gain);
-            gain.gain.cancelScheduledValues(actx.currentTime);
-            gain.gain.setValueAtTime(1, actx.currentTime);
-            if (now < MUSIC_AT) {
-              src.start(actx.currentTime + (MUSIC_AT - now), MUSIC_OFFSET);
-            } else {
-              src.start(0, MUSIC_OFFSET + (now - MUSIC_AT));
-            }
-            msrc = src;
-            scheduled = true;
-            window.__kongLoadingMusicScheduled = true;
-          } catch (e) { waFailed = true; }
-        }
-        function waTick() {
-          if (!actx || removed) return;
-          if (scheduled && !waStarted && actx.state === "running" && videoNow() >= MUSIC_AT - 0.01) {
-            waStarted = true; musicStarted = true; window.__kongLoadingMusicStarted = true;
-            window.__kongLoadingMusicStartVideoTime = videoNow();
-          }
-        }
-        function musicCue() {
-          if (removed) return;
-          if (!waFailed && actx) {
-            if (mbuf && !scheduled) scheduleMusic();
-            waTick();
-            if (!waFailed) return;
-          }
-          if (musicArmed || musicStarted) return;
-          if (!v || v.currentTime < MUSIC_AT) return;
-          musicArmed = true;
-          try { var m = getMusic(); if (m) m.currentTime = MUSIC_OFFSET; } catch (e) {}
-          startMusic(false);
-        }
         initWA();
-        if (actx) { try { actx.addEventListener("statechange", function () { if (actx.state === "running" && !waStarted) { if (!scheduled) scheduleMusic(); } }); } catch (e) {} }
-        resumeWA();
+        if (actx) { try { actx.addEventListener("statechange", function () { if (actx.state === "running") { scheduleMusic(); gate(); } }); } catch (e) {} }
         if (v) {
           v.addEventListener("timeupdate", musicCue);
-          v.addEventListener("seeked", function () { anchorWall = null; if (scheduled && !waStarted) scheduleMusic(); });
+          v.addEventListener("seeked", function () { anchorWall = null; });
           v.addEventListener("playing", function () { anchorWall = null; });
           try {
             if (v.requestVideoFrameCallback) (function tick(now, meta) {
@@ -358,7 +376,7 @@
             })();
           } catch (e) {}
         }
-        setInterval(musicCue, 100);
+        setInterval(musicCue, 50);
         // Retry video autoplay on the first touch in case it was held back.
         document.addEventListener("touchstart", tryPlay, { once: true, passive: true });
 
@@ -405,10 +423,10 @@
       var v = document.getElementById("kong-loading-video");
       var el = document.getElementById("kong-loading");
       if (!v || !el) return;
-      b64blob("./video/gorilla-loading.jpg.b64", "image/jpeg").then(function (jpg) {
+      b64blob("./video/gorilla-loading-strand-v4.jpg.b64", "image/jpeg").then(function (jpg) {
         if (jpg) { el.style.backgroundImage = "url('" + jpg + "')"; v.setAttribute("poster", jpg); }
       });
-      b64blob("./video/gorilla-loading.mp4.b64", "video/mp4").then(function (mp4) {
+      b64blob("./video/gorilla-loading-strand-v4.mp4.b64", "video/mp4").then(function (mp4) {
         if (!mp4) { try { window.__kongStartApp && window.__kongStartApp(); } catch (e) {} return; }
         v.muted = true;
         v.setAttribute("src", mp4);
@@ -422,7 +440,7 @@
     /* Load the app bundle only after the gorilla reveal (video time APP_AT) so app startup work
        cannot freeze the Trevor zoom. Fallbacks: video error/stall, or 11s after page start. */
     (function () {
-      var APP_AT = 8.45;
+      var APP_AT = 7.6;
       var loaded = false;
       var t0 = performance.now();
       function go() {
