@@ -1,11 +1,11 @@
 {
- "updated_at": "2026-12-29T19:44:32Z",
- "updated_ct": "Tue 1:44 PM CT",
- "new_count": 42,
- "new_published_today": 8,
- "new_pressers": 18,
- "total_count": 1211,
- "bytes": 1449740,
+ "updated_at": "2026-12-29T22:47:33Z",
+ "updated_ct": "Tue 4:47 PM CT",
+ "new_count": 51,
+ "new_published_today": 0,
+ "new_pressers": 6,
+ "total_count": 1220,
+ "bytes": 1449351,
  "model": "gemini-3-flash-preview",
  "sources": [
   {
@@ -13,21 +13,21 @@
    "url": "https://profootballtalk.nbcsports.com/feed/",
    "type": "rss",
    "status": 200,
-   "items": 29
+   "items": 30
   },
   {
    "name": "Yahoo Sports",
    "url": "https://sports.yahoo.com/nfl/rss/",
    "type": "rss",
    "status": 200,
-   "items": 46
+   "items": 47
   },
   {
    "name": "CBS Sports",
    "url": "https://www.cbssports.com/rss/headlines/nfl/",
    "type": "rss",
    "status": 200,
-   "items": 27
+   "items": 26
   },
   {
    "name": "NFLTradeRumors",
@@ -55,7 +55,7 @@
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCC0BPKJxAyxjQoRTYbpW0FQ",
    "type": "youtube-atom",
    "status": 200,
-   "items": 2
+   "items": 1
   },
   {
    "name": "Green Bay Packers YouTube pressers",
@@ -76,7 +76,7 @@
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCROj9vBjc4ZW3AL4cd_BjHg",
    "type": "youtube-atom",
    "status": 200,
-   "items": 3
+   "items": 1
   },
   {
    "name": "Chicago Bears YouTube pressers",
