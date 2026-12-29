@@ -1,11 +1,11 @@
 {
- "updated_at": "2026-12-28T17:43:39Z",
- "updated_ct": "Mon 11:43 AM CT",
- "new_count": 67,
- "new_published_today": 52,
- "new_pressers": 35,
- "total_count": 1204,
- "bytes": 1449534,
+ "updated_at": "2026-12-29T19:44:32Z",
+ "updated_ct": "Tue 1:44 PM CT",
+ "new_count": 42,
+ "new_published_today": 8,
+ "new_pressers": 18,
+ "total_count": 1211,
+ "bytes": 1449740,
  "model": "gemini-3-flash-preview",
  "sources": [
   {
@@ -13,21 +13,21 @@
    "url": "https://profootballtalk.nbcsports.com/feed/",
    "type": "rss",
    "status": 200,
-   "items": 30
+   "items": 29
   },
   {
    "name": "Yahoo Sports",
    "url": "https://sports.yahoo.com/nfl/rss/",
    "type": "rss",
    "status": 200,
-   "items": 47
+   "items": 46
   },
   {
    "name": "CBS Sports",
    "url": "https://www.cbssports.com/rss/headlines/nfl/",
    "type": "rss",
    "status": 200,
-   "items": 16
+   "items": 27
   },
   {
    "name": "NFLTradeRumors",
@@ -55,14 +55,14 @@
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCC0BPKJxAyxjQoRTYbpW0FQ",
    "type": "youtube-atom",
    "status": 200,
-   "items": 5
+   "items": 2
   },
   {
    "name": "Green Bay Packers YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJtI-l6La0zniodFtSHYrBg",
    "type": "youtube-atom",
    "status": 200,
-   "items": 1
+   "items": 2
   },
   {
    "name": "Los Angeles Chargers YouTube pressers",
@@ -90,14 +90,14 @@
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCzjCfV3LHyarKbdb-2ScGZg",
    "type": "youtube-atom",
    "status": 200,
-   "items": 4
+   "items": 3
   },
   {
    "name": "Carolina Panthers YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC6vl4XAyO5mZLczhFC8MgpA",
    "type": "youtube-atom",
    "status": 200,
-   "items": 2
+   "items": 1
   },
   {
    "name": "New Orleans Saints YouTube pressers",
