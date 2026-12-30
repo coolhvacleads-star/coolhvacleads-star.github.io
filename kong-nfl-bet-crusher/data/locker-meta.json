@@ -1,11 +1,11 @@
 {
- "updated_at": "2026-12-30T01:50:57Z",
- "updated_ct": "Tue 7:50 PM CT",
- "new_count": 29,
+ "updated_at": "2026-12-30T04:50:09Z",
+ "updated_ct": "Tue 10:50 PM CT",
+ "new_count": 25,
  "new_published_today": 0,
- "new_pressers": 6,
- "total_count": 1226,
- "bytes": 1449942,
+ "new_pressers": 3,
+ "total_count": 1230,
+ "bytes": 1449138,
  "model": "gemini-3-flash-preview",
  "sources": [
   {
@@ -27,7 +27,7 @@
    "url": "https://www.cbssports.com/rss/headlines/nfl/",
    "type": "rss",
    "status": 200,
-   "items": 26
+   "items": 28
   },
   {
    "name": "NFLTradeRumors",
@@ -54,92 +54,92 @@
    "name": "Dallas Cowboys YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCC0BPKJxAyxjQoRTYbpW0FQ",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 1
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "Green Bay Packers YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJtI-l6La0zniodFtSHYrBg",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 2
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "Los Angeles Chargers YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCUyz_gEY_N-KBU4zjt2s-uQ",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 1
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "New York Jets YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCROj9vBjc4ZW3AL4cd_BjHg",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 1
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "Chicago Bears YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCP0Cdc6moLMyDJiO0s-yhbQ",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 2
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "Atlanta Falcons YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCzjCfV3LHyarKbdb-2ScGZg",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 3
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "Carolina Panthers YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC6vl4XAyO5mZLczhFC8MgpA",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 1
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "New Orleans Saints YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCwuddf1JrodMlc5fYpVlrQA",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 0
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "Washington Commanders YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC2a0ENbCZqIO5C1fWXGXZXA",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 1
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "Houston Texans YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCa_FcpOBe8G6VAR18RYS-aA",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 0
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "New England Patriots YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCMm_V8YjmnZRhToXIqDYDuw",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 0
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "Buffalo Bills YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCcEvCxUe2Sm5W6MliEUv0vg",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 0
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "San Francisco 49ers YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCeIOarQkwmGhimim9cDUTng",
    "type": "youtube-atom",
-   "status": 200,
-   "items": 0
+   "status": "error",
+   "error": "HTTP Error 503: Service Unavailable"
   },
   {
    "name": "Miami Dolphins YouTube pressers",
