@@ -1,11 +1,11 @@
 {
- "updated_at": "2026-12-29T22:47:33Z",
- "updated_ct": "Tue 4:47 PM CT",
- "new_count": 51,
+ "updated_at": "2026-12-30T01:50:57Z",
+ "updated_ct": "Tue 7:50 PM CT",
+ "new_count": 29,
  "new_published_today": 0,
  "new_pressers": 6,
- "total_count": 1220,
- "bytes": 1449351,
+ "total_count": 1226,
+ "bytes": 1449942,
  "model": "gemini-3-flash-preview",
  "sources": [
   {
@@ -20,7 +20,7 @@
    "url": "https://sports.yahoo.com/nfl/rss/",
    "type": "rss",
    "status": 200,
-   "items": 47
+   "items": 44
   },
   {
    "name": "CBS Sports",
@@ -83,7 +83,7 @@
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCP0Cdc6moLMyDJiO0s-yhbQ",
    "type": "youtube-atom",
    "status": 200,
-   "items": 3
+   "items": 2
   },
   {
    "name": "Atlanta Falcons YouTube pressers",
