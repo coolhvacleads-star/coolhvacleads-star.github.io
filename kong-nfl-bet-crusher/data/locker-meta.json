@@ -1,11 +1,11 @@
 {
- "updated_at": "2026-12-31T22:01:22Z",
- "updated_ct": "Thu 4:01 PM CT",
- "new_count": 58,
+ "updated_at": "2027-01-01T19:47:35Z",
+ "updated_ct": "Fri 1:47 PM CT",
+ "new_count": 65,
  "new_published_today": 0,
- "new_pressers": 17,
- "total_count": 1238,
- "bytes": 1449086,
+ "new_pressers": 9,
+ "total_count": 1250,
+ "bytes": 1449498,
  "model": "gemini-3.5-flash-lite",
  "sources": [
   {
@@ -20,14 +20,14 @@
    "url": "https://sports.yahoo.com/nfl/rss/",
    "type": "rss",
    "status": 200,
-   "items": 48
+   "items": 46
   },
   {
    "name": "CBS Sports",
    "url": "https://www.cbssports.com/rss/headlines/nfl/",
    "type": "rss",
    "status": 200,
-   "items": 28
+   "items": 25
   },
   {
    "name": "NFLTradeRumors",
@@ -55,49 +55,49 @@
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCC0BPKJxAyxjQoRTYbpW0FQ",
    "type": "youtube-atom",
    "status": 200,
-   "items": 5
+   "items": 4
   },
   {
    "name": "Green Bay Packers YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJtI-l6La0zniodFtSHYrBg",
    "type": "youtube-atom",
    "status": 200,
-   "items": 1
+   "items": 2
   },
   {
    "name": "Los Angeles Chargers YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCUyz_gEY_N-KBU4zjt2s-uQ",
    "type": "youtube-atom",
    "status": 200,
-   "items": 1
+   "items": 0
   },
   {
    "name": "New York Jets YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCROj9vBjc4ZW3AL4cd_BjHg",
    "type": "youtube-atom",
    "status": 200,
-   "items": 1
+   "items": 3
   },
   {
    "name": "Chicago Bears YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCP0Cdc6moLMyDJiO0s-yhbQ",
    "type": "youtube-atom",
    "status": 200,
-   "items": 5
+   "items": 6
   },
   {
    "name": "Atlanta Falcons YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCzjCfV3LHyarKbdb-2ScGZg",
    "type": "youtube-atom",
    "status": 200,
-   "items": 4
+   "items": 5
   },
   {
    "name": "Carolina Panthers YouTube pressers",
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC6vl4XAyO5mZLczhFC8MgpA",
    "type": "youtube-atom",
    "status": 200,
-   "items": 2
+   "items": 1
   },
   {
    "name": "New Orleans Saints YouTube pressers",
@@ -111,7 +111,7 @@
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC2a0ENbCZqIO5C1fWXGXZXA",
    "type": "youtube-atom",
    "status": 200,
-   "items": 3
+   "items": 2
   },
   {
    "name": "Houston Texans YouTube pressers",
@@ -153,7 +153,7 @@
    "url": "https://github.com/nflverse/nflverse-data/releases/tag/injuries",
    "type": "csv",
    "status": 200,
-   "items": 2,
+   "items": 6,
    "week": 17
   }
  ],
