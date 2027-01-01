@@ -1,12 +1,12 @@
 {
- "updated_at": "2027-01-01T19:47:35Z",
- "updated_ct": "Fri 1:47 PM CT",
- "new_count": 65,
+ "updated_at": "2027-01-01T22:53:09Z",
+ "updated_ct": "Fri 4:53 PM CT",
+ "new_count": 61,
  "new_published_today": 0,
- "new_pressers": 9,
- "total_count": 1250,
- "bytes": 1449498,
- "model": "gemini-3.5-flash-lite",
+ "new_pressers": 3,
+ "total_count": 1254,
+ "bytes": 1449234,
+ "model": "gemini-3-flash-preview",
  "sources": [
   {
    "name": "Pro Football Talk",
@@ -20,14 +20,14 @@
    "url": "https://sports.yahoo.com/nfl/rss/",
    "type": "rss",
    "status": 200,
-   "items": 46
+   "items": 47
   },
   {
    "name": "CBS Sports",
    "url": "https://www.cbssports.com/rss/headlines/nfl/",
    "type": "rss",
    "status": 200,
-   "items": 25
+   "items": 24
   },
   {
    "name": "NFLTradeRumors",
@@ -111,7 +111,7 @@
    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC2a0ENbCZqIO5C1fWXGXZXA",
    "type": "youtube-atom",
    "status": 200,
-   "items": 2
+   "items": 1
   },
   {
    "name": "Houston Texans YouTube pressers",
