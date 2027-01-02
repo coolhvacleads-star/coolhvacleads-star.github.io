@@ -123,7 +123,7 @@
 <p>I put this book together for normal families who don't want to sift through fifty survival forums just to figure out how much water to store. It lays out what to do in the first day, the first week, and the long haul after that, in plain English, with drawings you can follow.</p>
 <div class="buy">
 <a class="btn" href="https://www.amazon.com/dp/B0HWXCK66S" rel="noopener">Hardcover on Amazon &ndash; $44.99</a>
-<a class="btn alt" href="https://www.amazon.com/dp/B0HWXMDV8L" rel="noopener">Kindle on Amazon &ndash; $9.99</a>
+<a class="btn alt" data-free-days="button" href="https://www.amazon.com/dp/B0HWXMDV8L" rel="noopener">Kindle on Amazon &ndash; $9.99</a>
 </div>
 <p class="fine">328 pages &middot; 77 illustrated diagrams &middot; 15 field cards</p>
 </div>
@@ -168,7 +168,7 @@
 <h3>Should we stay home or leave?</h3>
 <p>In most emergencies, like ice storms, long blackouts and supply problems, I think staying home is safer than hitting the road, as long as the house is intact, dry and safe. Leave if officials order an evacuation, or if fire, flood, a chemical release or structural damage makes staying dangerous.</p>
 <h3>What formats is it available in?</h3>
-<p>A 328-page hardcover (8.25 x 11 inches) for $44.99, and a Kindle edition for $9.99, both on Amazon.</p>
+<p data-free-days="faq">A 328-page hardcover (8.25 x 11 inches) for $44.99, and a Kindle edition for $9.99, both on Amazon.</p>
 </div>
 </section>
 
@@ -183,13 +183,13 @@
 <tr><th>Title</th><td>Safety First: A Prepping Guide for Life</td></tr>
 <tr><th>Author</th><td>Henley Wallace</td></tr>
 <tr><th>Hardcover</th><td>328 pages, 8.25 x 11 in, ISBN-13 979-8154151075, $44.99 &ndash; <a href="https://www.amazon.com/dp/B0HWXCK66S" rel="noopener">Amazon</a></td></tr>
-<tr><th>Kindle edition</th><td>$9.99 &ndash; <a href="https://www.amazon.com/dp/B0HWXMDV8L" rel="noopener">Amazon</a></td></tr>
+<tr><th>Kindle edition</th><td><span data-free-days="price">$9.99</span> &ndash; <a href="https://www.amazon.com/dp/B0HWXMDV8L" rel="noopener">Amazon</a></td></tr>
 <tr><th>Language</th><td>English</td></tr>
 <tr><th>Published</th><td>December 19, 2026</td></tr>
 </table>
 <div class="buy">
 <a class="btn" href="https://www.amazon.com/dp/B0HWXCK66S" rel="noopener">Hardcover on Amazon &ndash; $44.99</a>
-<a class="btn alt" href="https://www.amazon.com/dp/B0HWXMDV8L" rel="noopener">Kindle on Amazon &ndash; $9.99</a>
+<a class="btn alt" data-free-days="button" href="https://www.amazon.com/dp/B0HWXMDV8L" rel="noopener">Kindle on Amazon &ndash; $9.99</a>
 </div>
 </section>
 </main>
@@ -215,6 +215,32 @@
       }
     }
   }, true);
+})();
+</script>
+<script>
+(function () {
+  var start = Date.parse("2027-01-02T00:00:00-08:00");
+  var end = Date.parse("2027-01-07T00:00:00-08:00");
+  var copy = {
+    button: "Get Kindle free on Amazon through Jan 6",
+    faq: "A 328-page hardcover (8.25 x 11 inches) for $44.99, and a Kindle edition, both on Amazon. The Kindle edition is free from January 2 through January 6, 2027 (Pacific Time), and normally costs $9.99.",
+    price: "Free through January 6, 2027 (Pacific Time), normally $9.99"
+  };
+  var items = Array.prototype.map.call(document.querySelectorAll("[data-free-days]"), function (el) {
+    return {el: el, original: el.textContent};
+  });
+  function update() {
+    var now = Date.now();
+    items.forEach(function (item) {
+      item.el.textContent = (now >= start && now < end) ? copy[item.el.getAttribute("data-free-days")] : item.original;
+    });
+  }
+  update();
+  if (Date.now() < end && end - Math.min(Date.now(), end) < 2147483647) {
+    setTimeout(update, end - Date.now() + 1000);
+    if (Date.now() < start) setTimeout(update, start - Date.now() + 1000);
+  }
+  document.addEventListener("visibilitychange", update);
 })();
 </script>
 </body>
